@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Josefs Spiele</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSm9zZWZzIFNwaWVsZSIsInNob3J0X25hbWUiOiJKb3NlZnMgU3BpZWxlIiwiZGVzY3JpcHRpb24iOiJTcGllbGUgZsO8ciBKb3NlZiIsInN0YXJ0X3VybCI6Ii4vaW5kZXguaHRtbCIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNmYWZhZjgiLCJ0aGVtZV9jb2xvciI6IiNkNDg1MGQifQ==">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg: #fafaf8;
+    --bg-card: #ffffff;
+    --bg-selected: #fef3cd;
+    --bg-hover: #f5f5f0;
+    --text: #1a1a2e;
+    --text-secondary: #6b7280;
+    --accent: #d4850d;
+    --accent-light: #fef3cd;
+    --accent-dark: #b8720b;
+    --border: #e5e7eb;
+    --border-strong: #374151;
+    --success: #059669;
+    --error: #dc2626;
+    --blue: #2563eb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.screen {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    top: 0; left: 0;
+    background: var(--bg);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.screen.active { display: flex; }
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 12px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    min-height: 52px;
+    z-index: 10;
+}
+.header-back {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: none; background: none; cursor: pointer;
+    font-size: 24px; color: var(--accent);
+    border-radius: var(--radius-sm);
+}
+.header-back:active { background: var(--bg-hover); }
+.header-title {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+.header-right {
+    display: flex; gap: 8px; align-items: center;
+}
+.badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.badge-amber { background: var(--accent-light); color: var(--accent-dark); }
+.badge-green { background: #d1fae5; color: #065f46; }
+
+/* Home screen */
+.home-title {
+    text-align: center;
+    padding: 32px 16px 8px;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+.home-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding-bottom: 24px;
+}
+.game-cards {
+    padding: 0 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.game-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.1s;
+    position: relative;
+}
+.game-card:active { transform: scale(0.98); }
+.game-card-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+.game-card-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.game-card-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+.game-card .continue-badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--success);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.home-footer {
+    padding: 24px 16px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+.home-footer-btn {
+    padding: 10px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+}
+.home-footer-btn:active { background: var(--bg-hover); }
+
+/* Buttons */
+.btn {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-secondary { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+
+/* Difficulty selector */
+.diff-screen {
+    padding: 24px 16px;
+    flex: 1;
+}
+.diff-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 24px;
+}
+.diff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.diff-item {
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+}
+.diff-item:active { background: var(--bg-hover); }
+.diff-item-name { font-size: 18px; font-weight: 600; }
+.diff-item-stars { color: var(--accent); font-size: 16px; }
+
+/* ===== SUDOKU ===== */
+.sudoku-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    overflow: hidden;
+    justify-content: flex-start;
+}
+.sudoku-grid-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-shrink: 0;
+    padding: 2px 0 8px;
+}
+.sudoku-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    aspect-ratio: 1;
+    width: min(100%, calc(100vh - 270px));
+    max-height: min(100%, calc(100vh - 270px));
+    border: 3px solid var(--border-strong);
+    background: var(--border-strong);
+    gap: 0;
+}
+.sudoku-cell {
+    background: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(18px, 5vw, 28px);
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    border: 0.5px solid #d1d5db;
+    color: var(--text);
+}
+.sudoku-cell.given { color: var(--text); font-weight: 800; }
+.sudoku-cell.user { color: var(--blue); }
+.sudoku-cell.selected { background: var(--bg-selected); }
+.sudoku-cell.same-number { background: #e8e4fd; }
+.sudoku-cell.peer-highlight { background: #f0f0ec; }
+.sudoku-cell.conflict { color: var(--error); }
+.sudoku-cell.selected.conflict { background: #fecaca; }
+
+/* 3x3 box borders */
+.sudoku-cell.box-right { border-right: 2.5px solid var(--border-strong); }
+.sudoku-cell.box-bottom { border-bottom: 2.5px solid var(--border-strong); }
+.sudoku-cell.box-left { border-left: 2.5px solid var(--border-strong); }
+.sudoku-cell.box-top { border-top: 2.5px solid var(--border-strong); }
+
+/* Notes */
+.sudoku-notes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%; height: 100%;
+    position: absolute; top: 0; left: 0;
+}
+.sudoku-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(7px, 1.8vw, 10px);
+    font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1;
+}
+
+/* Controls */
+.sudoku-controls {
+    flex-shrink: 0;
+    padding: 4px 0;
+}
+.sudoku-numpad {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 3px;
+    margin-bottom: 6px;
+}
+.numpad-btn {
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow);
+    padding: 4px 0;
+}
+.numpad-btn:active { background: var(--bg-selected); }
+.numpad-btn.all-placed { opacity: 0.3; }
+.numpad-remaining {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-top: 1px;
+}
+.sudoku-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+.action-btn {
+    min-height: 46px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: var(--shadow);
+}
+.action-btn:active { background: var(--bg-hover); }
+.action-btn.notes-active { background: var(--accent-light); border-color: var(--accent); }
+.action-icon { font-size: 18px; }
+.timer { font-size: 14px; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* ===== MAHJONG SOLITAIRE ===== */
+.mj-solitaire-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.mj-canvas-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 4px;
+}
+.mj-canvas-wrap canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+.mj-info-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.mj-info-item { font-size: 13px; font-weight: 600; }
+.mj-actions {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+}
+
+/* ===== CLASSIC MAHJONG ===== */
+.riichi-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #2d5a3d;
+}
+.riichi-table {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+}
+.riichi-opponent {
+    text-align: center;
+    padding: 4px 8px;
+    flex-shrink: 0;
+}
+.riichi-opp-tiles {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+}
+.riichi-side-opps {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 4px;
+    flex-shrink: 0;
+}
+.riichi-side-opp {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1px;
+    max-width: 60px;
+}
+.riichi-side-opp.right { align-items: flex-end; }
+.riichi-discard-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 80px;
+    overflow: hidden;
+}
+.riichi-discards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 260px;
+    justify-content: center;
+    padding: 8px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 8px;
+}
+.riichi-player-area {
+    flex-shrink: 0;
+    padding: 8px;
+    background: rgba(0,0,0,0.1);
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+.riichi-hand {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0;
+}
+.riichi-tile {
+    width: 32px;
+    height: 44px;
+    background: #f5f0e0;
+    border: 1px solid #b0a080;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 1px 2px 3px rgba(0,0,0,0.3);
+    color: var(--text);
+}
+.riichi-tile.face-down {
+    width: 24px; height: 34px;
+    background: #1a6b3a;
+    border-color: #0d5a2d;
+    color: transparent;
+}
+.riichi-tile.face-down-side {
+    width: 16px; height: 22px;
+    background: #1a6b3a;
+    border-color: #0d5a2d;
+    color: transparent;
+}
+.riichi-tile.selected-discard {
+    transform: translateY(-8px);
+    box-shadow: 0 4px 12px rgba(212,133,13,0.5);
+    border-color: var(--accent);
+}
+.riichi-tile.drawn {
+    margin-left: 8px;
+}
+.riichi-tile .suit-man { color: #dc2626; }
+.riichi-tile .suit-pin { color: #2563eb; }
+.riichi-tile .suit-sou { color: #059669; }
+.riichi-tile .suit-honor { color: #1a1a2e; }
+
+.riichi-call-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 8px;
+    flex-shrink: 0;
+}
+.riichi-call-btn {
+    padding: 10px 20px;
+    min-height: 44px;
+    border: 2px solid;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+}
+.riichi-call-btn.pon-btn { background: #7c3aed; border-color: #6d28d9; }
+.riichi-call-btn.ron-btn { background: #dc2626; border-color: #b91c1c; }
+.riichi-call-btn.tsumo-btn { background: #059669; border-color: #047857; }
+.riichi-call-btn.riichi-btn { background: #d4850d; border-color: #b8720b; }
+.riichi-call-btn.skip-btn { background: #6b7280; border-color: #4b5563; }
+.riichi-call-btn.discard-btn { background: #2563eb; border-color: #1d4ed8; }
+.riichi-info-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 12px;
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+/* Stats screen */
+.stats-content {
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+}
+.stats-section {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+.stats-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--accent);
+}
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+}
+.stats-row:last-child { border-bottom: none; }
+.stats-value { font-weight: 700; }
+
+/* Modal/overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+}
+.modal {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    max-width: 340px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+}
+.modal-icon { font-size: 48px; margin-bottom: 12px; }
+.modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.modal-text { font-size: 15px; color: var(--text-secondary); margin-bottom: 20px; }
+.modal-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Celebration */
+@keyframes confetti-fall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti {
+    position: fixed;
+    width: 10px; height: 10px;
+    z-index: 200;
+    animation: confetti-fall 3s ease-in forwards;
+}
+
+/* Layout select */
+.layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+}
+.layout-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+.layout-card:active { background: var(--bg-hover); }
+.layout-card-icon { font-size: 32px; margin-bottom: 8px; }
+.layout-card-name { font-size: 16px; font-weight: 700; }
+.layout-card-info { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* Riichi mode select */
+.mode-list {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.mode-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+.mode-card:active { background: var(--bg-hover); }
+.mode-card-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.mode-card-desc { font-size: 13px; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div id="app">
+    <div id="screen-home" class="screen active"></div>
+    <div id="screen-stats" class="screen"></div>
+    <div id="screen-sudoku-diff" class="screen"></div>
+    <div id="screen-sudoku" class="screen"></div>
+    <div id="screen-mj-layout" class="screen"></div>
+    <div id="screen-mj-diff" class="screen"></div>
+    <div id="screen-mj-solitaire" class="screen"></div>
+    <div id="screen-riichi-mode" class="screen"></div>
+    <div id="screen-riichi" class="screen"></div>
+</div>
+
+<script>
+/* =======================================================
+   STORAGE
+   ======================================================= */
+var Storage = {
+    _key: function(k) { return 'josef_' + k; },
+    saveGame: function(game, state) {
+        try { localStorage.setItem(this._key(game + '_save'), JSON.stringify(state)); } catch(e) {}
+    },
+    loadGame: function(game) {
+        try { var d = localStorage.getItem(this._key(game + '_save')); return d ? JSON.parse(d) : null; } catch(e) { return null; }
+    },
+    hasGame: function(game) {
+        return !!localStorage.getItem(this._key(game + '_save'));
+    },
+    clearGame: function(game) {
+        localStorage.removeItem(this._key(game + '_save'));
+    },
+    getStats: function(game) {
+        try {
+            var d = localStorage.getItem(this._key(game + '_stats'));
+            return d ? JSON.parse(d) : { played: 0, won: 0, streak: 0, bestTime: null };
+        } catch(e) { return { played: 0, won: 0, streak: 0, bestTime: null }; }
+    },
+    updateStats: function(game, won, time) {
+        var s = this.getStats(game);
+        s.played++;
+        if (won) {
+            s.won++;
+            s.streak++;
+            if (time && (!s.bestTime || time < s.bestTime)) s.bestTime = time;
+        } else {
+            s.streak = 0;
+        }
+        try { localStorage.setItem(this._key(game + '_stats'), JSON.stringify(s)); } catch(e) {}
+    }
+};
+
+/* =======================================================
+   SCREEN MANAGEMENT
+   ======================================================= */
+var screenHistory = [];
+var currentScreen = 'home';
+var screenRenderers = {};
+var screenMounters = {};
+
+function registerScreen(name, render, onMount) {
+    screenRenderers[name] = render;
+    if (onMount) screenMounters[name] = onMount;
+}
+
+function showScreen(name, params) {
+    if (currentScreen && currentScreen !== name) {
+        screenHistory.push(currentScreen);
+    }
+    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+    var el = document.getElementById('screen-' + name);
+    if (screenRenderers[name]) {
+        el.innerHTML = screenRenderers[name](params || {});
+    }
+    el.classList.add('active');
+    currentScreen = name;
+    if (screenMounters[name]) screenMounters[name](params || {});
+}
+
+function goBack() {
+    if (screenHistory.length > 0) {
+        var prev = screenHistory.pop();
+        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+        var el = document.getElementById('screen-' + prev);
+        if (screenRenderers[prev]) el.innerHTML = screenRenderers[prev]({});
+        el.classList.add('active');
+        currentScreen = prev;
+        if (screenMounters[prev]) screenMounters[prev]({});
+    }
+}
+
+/* =======================================================
+   UTILITY
+   ======================================================= */
+function randInt(max) {
+    var arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] % max;
+}
+
+function shuffleArray(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+        var j = randInt(i + 1);
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+}
+
+function formatTime(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function showModal(title, text, buttons, icon) {
+    var existing = document.querySelector('.modal-overlay');
+    if (existing) existing.remove();
+    var div = document.createElement('div');
+    div.className = 'modal-overlay';
+    div.innerHTML = '<div class="modal">' +
+        (icon ? '<div class="modal-icon">' + icon + '</div>' : '') +
+        '<div class="modal-title">' + title + '</div>' +
+        '<div class="modal-text">' + text + '</div>' +
+        '<div class="modal-buttons" id="modal-btns"></div></div>';
+    document.body.appendChild(div);
+    var btnContainer = div.querySelector('#modal-btns');
+    buttons.forEach(function(b) {
+        var btn = document.createElement('button');
+        btn.className = 'btn ' + (b.primary ? 'btn-primary' : 'btn-secondary');
+        btn.textContent = b.label;
+        btn.onclick = function() { div.remove(); if (b.action) b.action(); };
+        btnContainer.appendChild(btn);
+    });
+}
+
+function celebrate() {
+    var colors = ['#d4850d', '#2563eb', '#059669', '#dc2626', '#7c3aed', '#f59e0b'];
+    for (var i = 0; i < 50; i++) {
+        var c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = (Math.random() * 100) + '%';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDelay = (Math.random() * 2) + 's';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (6 + Math.random() * 8) + 'px';
+        document.body.appendChild(c);
+    }
+    setTimeout(function() {
+        document.querySelectorAll('.confetti').forEach(function(c) { c.remove(); });
+    }, 4000);
+}
+
+/* =======================================================
+   HOME SCREEN
+   ======================================================= */
+registerScreen('home', function() {
+    var sudokuSave = Storage.hasGame('sudoku');
+    var mjSave = Storage.hasGame('mj_solitaire');
+    var riichiSave = Storage.hasGame('riichi');
+    return '<div style="flex:1;overflow-y:auto">' +
+        '<div class="home-title">JOSEFS SPIELE</div>' +
+        '<div class="home-subtitle">Alles Gute zum 77. Geburtstag!</div>' +
+        '<div class="game-cards">' +
+        '<div class="game-card" onclick="showScreen(\'sudoku-diff\')">' +
+            '<div class="game-card-icon">&#129513;</div>' +
+            '<div class="game-card-title">Sudoku</div>' +
+            '<div class="game-card-desc">Das klassische Zahlenrätsel mit 5 Schwierigkeitsstufen</div>' +
+            (sudokuSave ? '<div class="continue-badge">Fortsetzen</div>' : '') +
+        '</div>' +
+        '<div class="game-card" onclick="showScreen(\'mj-layout\')">' +
+            '<div class="game-card-icon">&#126980;</div>' +
+            '<div class="game-card-title">Mahjong Solitaire</div>' +
+            '<div class="game-card-desc">Finde passende Paare und räume das Spielfeld</div>' +
+            (mjSave ? '<div class="continue-badge">Fortsetzen</div>' : '') +
+        '</div>' +
+        '<div class="game-card" onclick="showScreen(\'riichi-mode\')">' +
+            '<div class="game-card-icon">&#127936;</div>' +
+            '<div class="game-card-title">Klassisches Mahjong</div>' +
+            '<div class="game-card-desc">Japanisches Riichi Mahjong gegen drei Computergegner</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="home-footer">' +
+            '<button class="home-footer-btn" onclick="showScreen(\'stats\')">&#128202; Statistiken</button>' +
+        '</div>' +
+    '</div>';
+});
+
+/* =======================================================
+   STATS SCREEN
+   ======================================================= */
+registerScreen('stats', function() {
+    var sudoku = Storage.getStats('sudoku');
+    var mjs = Storage.getStats('mj_solitaire');
+    var riichi = Storage.getStats('riichi');
+    function section(title, s) {
+        return '<div class="stats-section">' +
+            '<div class="stats-section-title">' + title + '</div>' +
+            '<div class="stats-row"><span>Gespielt</span><span class="stats-value">' + s.played + '</span></div>' +
+            '<div class="stats-row"><span>Gewonnen</span><span class="stats-value">' + s.won + '</span></div>' +
+            '<div class="stats-row"><span>Siegesserie</span><span class="stats-value">' + s.streak + '</span></div>' +
+            (s.bestTime ? '<div class="stats-row"><span>Beste Zeit</span><span class="stats-value">' + formatTime(s.bestTime) + '</span></div>' : '') +
+        '</div>';
+    }
+    return '<div class="header">' +
+        '<button class="header-back" onclick="goBack()">&#8592;</button>' +
+        '<div class="header-title">Statistiken</div></div>' +
+        '<div class="stats-content">' +
+        section('Sudoku', sudoku) +
+        section('Mahjong Solitaire', mjs) +
+        section('Klassisches Mahjong', riichi) +
+        '</div>';
+});
+
+/* =======================================================
+   SUDOKU ENGINE
+   ======================================================= */
+var SudokuEngine = (function() {
+    function createEmpty() {
+        var g = [];
+        for (var i = 0; i < 81; i++) g.push(0);
+        return g;
+    }
+
+    function getRow(i) { return Math.floor(i / 9); }
+    function getCol(i) { return i % 9; }
+    function getBox(i) { return Math.floor(getRow(i) / 3) * 3 + Math.floor(getCol(i) / 3); }
+
+    function peers(idx) {
+        var r = getRow(idx), c = getCol(idx), b = getBox(idx);
+        var p = [];
+        for (var i = 0; i < 81; i++) {
+            if (i !== idx && (getRow(i) === r || getCol(i) === c || getBox(i) === b)) p.push(i);
+        }
+        return p;
+    }
+
+    var _peers = [];
+    for (var i = 0; i < 81; i++) _peers.push(peers(i));
+
+    function candidates(grid, idx) {
+        if (grid[idx] !== 0) return [];
+        var used = {};
+        _peers[idx].forEach(function(p) { if (grid[p]) used[grid[p]] = true; });
+        var c = [];
+        for (var d = 1; d <= 9; d++) { if (!used[d]) c.push(d); }
+        return c;
+    }
+
+    function solve(grid, maxSolutions) {
+        maxSolutions = maxSolutions || 2;
+        var solutions = [];
+        var g = grid.slice();
+        function bt() {
+            if (solutions.length >= maxSolutions) return;
+            var best = -1, bestLen = 10;
+            for (var i = 0; i < 81; i++) {
+                if (g[i] === 0) {
+                    var c = candidates(g, i);
+                    if (c.length === 0) return;
+                    if (c.length < bestLen) { best = i; bestLen = c.length; }
+                }
+            }
+            if (best === -1) { solutions.push(g.slice()); return; }
+            var cs = candidates(g, best);
+            shuffleArray(cs);
+            for (var j = 0; j < cs.length; j++) {
+                g[best] = cs[j];
+                bt();
+                if (solutions.length >= maxSolutions) return;
+                g[best] = 0;
+            }
+        }
+        bt();
+        return solutions;
+    }
+
+    function generate() {
+        // Fill diagonal boxes first
+        var g = createEmpty();
+        for (var b = 0; b < 3; b++) {
+            var digits = [1,2,3,4,5,6,7,8,9];
+            shuffleArray(digits);
+            for (var i = 0; i < 9; i++) {
+                var r = b * 3 + Math.floor(i / 3);
+                var c = b * 3 + (i % 3);
+                g[r * 9 + c] = digits[i];
+            }
+        }
+        var sols = solve(g, 1);
+        return sols.length > 0 ? sols[0] : generate();
+    }
+
+    function classifyDifficulty(puzzle) {
+        // Try to solve with human techniques, return difficulty level
+        var g = puzzle.slice();
+        var notes = [];
+        for (var i = 0; i < 81; i++) {
+            notes.push(g[i] === 0 ? candidates(puzzle, i) : []);
+        }
+        var progress = true;
+        var techniquesUsed = { singles: false, pairs: false, pointing: false, triples: false };
+        while (progress) {
+            progress = false;
+            // Naked singles
+            for (var i = 0; i < 81; i++) {
+                if (g[i] === 0 && notes[i].length === 1) {
+                    g[i] = notes[i][0];
+                    notes[i] = [];
+                    _peers[i].forEach(function(p) {
+                        var idx = notes[p].indexOf(g[i]);
+                        if (idx >= 0) notes[p].splice(idx, 1);
+                    });
+                    progress = true;
+                    techniquesUsed.singles = true;
+                }
+            }
+            // Hidden singles
+            for (var u = 0; u < 9; u++) {
+                // rows, cols, boxes
+                var units = [[], [], []];
+                for (var j = 0; j < 81; j++) {
+                    if (getRow(j) === u) units[0].push(j);
+                    if (getCol(j) === u) units[1].push(j);
+                    if (getBox(j) === u) units[2].push(j);
+                }
+                units.forEach(function(unit) {
+                    for (var d = 1; d <= 9; d++) {
+                        var places = [];
+                        unit.forEach(function(idx) {
+                            if (g[idx] === 0 && notes[idx].indexOf(d) >= 0) places.push(idx);
+                        });
+                        if (places.length === 1) {
+                            var idx = places[0];
+                            g[idx] = d;
+                            notes[idx] = [];
+                            _peers[idx].forEach(function(p) {
+                                var ni = notes[p].indexOf(d);
+                                if (ni >= 0) notes[p].splice(ni, 1);
+                            });
+                            progress = true;
+                            techniquesUsed.singles = true;
+                        }
+                    }
+                });
+            }
+        }
+
+        var unsolved = 0;
+        for (var i = 0; i < 81; i++) { if (g[i] === 0) unsolved++; }
+        if (unsolved === 0) {
+            return techniquesUsed.pairs ? 1 : 0; // Easy or Medium
+        }
+        return -1; // Need more techniques
+    }
+
+    function carve(solution, targetClues) {
+        var puzzle = solution.slice();
+        var indices = [];
+        for (var i = 0; i < 81; i++) indices.push(i);
+        shuffleArray(indices);
+
+        var removed = 0;
+        var target = 81 - targetClues;
+
+        for (var k = 0; k < indices.length && removed < target; k++) {
+            var idx = indices[k];
+            // Symmetric partner
+            var sym = 80 - idx;
+            if (puzzle[idx] === 0 || puzzle[sym] === 0) continue;
+
+            var v1 = puzzle[idx], v2 = puzzle[sym];
+            puzzle[idx] = 0;
+            if (idx !== sym) puzzle[sym] = 0;
+
+            var sols = solve(puzzle, 2);
+            if (sols.length !== 1) {
+                puzzle[idx] = v1;
+                if (idx !== sym) puzzle[sym] = v2;
+            } else {
+                removed += (idx !== sym) ? 2 : 1;
+            }
+        }
+        return puzzle;
+    }
+
+    function generatePuzzle(difficulty) {
+        // difficulty 0-4: clues from 38 down to 22
+        var clueTargets = [38, 32, 28, 25, 22];
+        var target = clueTargets[difficulty] || 32;
+        var solution = generate();
+        var puzzle = carve(solution, target);
+        return { puzzle: puzzle, solution: solution };
+    }
+
+    return {
+        generate: generate,
+        generatePuzzle: generatePuzzle,
+        solve: solve,
+        candidates: candidates,
+        peers: _peers,
+        getRow: getRow,
+        getCol: getCol,
+        getBox: getBox
+    };
+})();
+
+/* =======================================================
+   SUDOKU GAME
+   ======================================================= */
+var SudokuGame = (function() {
+    var state = null;
+    var timerInterval = null;
+
+    var DIFF_NAMES = ['Leicht', 'Mittel', 'Schwer', 'Experte', 'Teuflisch'];
+    var DIFF_STARS = ['\u2605', '\u2605\u2605', '\u2605\u2605\u2605', '\u2605\u2605\u2605\u2605', '\u2605\u2605\u2605\u2605\u2605'];
+
+    function newGame(difficulty) {
+        var data = SudokuEngine.generatePuzzle(difficulty);
+        state = {
+            puzzle: data.puzzle,
+            solution: data.solution,
+            grid: data.puzzle.slice(),
+            notes: [],
+            selected: -1,
+            notesMode: false,
+            history: [],
+            difficulty: difficulty,
+            timer: 0,
+            paused: false,
+            hintsUsed: 0,
+            complete: false
+        };
+        for (var i = 0; i < 81; i++) state.notes.push([]);
+        startTimer();
+        return state;
+    }
+
+    function loadSaved() {
+        state = Storage.loadGame('sudoku');
+        if (state) startTimer();
+        return state;
+    }
+
+    function save() {
+        if (state && !state.complete) Storage.saveGame('sudoku', state);
+    }
+
+    function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(function() {
+            if (state && !state.paused && !state.complete) {
+                state.timer++;
+                var el = document.getElementById('sudoku-timer');
+                if (el) el.textContent = formatTime(state.timer);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function selectCell(idx) {
+        if (!state || state.complete) return;
+        state.selected = idx;
+        renderGrid();
+    }
+
+    function placeNumber(num) {
+        if (!state || state.selected < 0 || state.complete) return;
+        var idx = state.selected;
+        if (state.puzzle[idx] !== 0) return; // given cell
+
+        if (state.notesMode) {
+            var ni = state.notes[idx].indexOf(num);
+            state.history.push({ type: 'note', idx: idx, num: num, had: ni >= 0 });
+            if (ni >= 0) {
+                state.notes[idx].splice(ni, 1);
+            } else {
+                state.notes[idx].push(num);
+                state.notes[idx].sort();
+            }
+        } else {
+            var prev = state.grid[idx];
+            var prevNotes = state.notes[idx].slice();
+            state.history.push({ type: 'place', idx: idx, prev: prev, prevNotes: prevNotes });
+            state.grid[idx] = num;
+            state.notes[idx] = [];
+            // Auto-remove notes from peers
+            SudokuEngine.peers[idx].forEach(function(p) {
+                var pi = state.notes[p].indexOf(num);
+                if (pi >= 0) state.notes[p].splice(pi, 1);
+            });
+            checkWin();
+        }
+        save();
+        renderGrid();
+    }
+
+    function erase() {
+        if (!state || state.selected < 0 || state.complete) return;
+        var idx = state.selected;
+        if (state.puzzle[idx] !== 0) return;
+        var prev = state.grid[idx];
+        var prevNotes = state.notes[idx].slice();
+        state.history.push({ type: 'erase', idx: idx, prev: prev, prevNotes: prevNotes });
+        state.grid[idx] = 0;
+        state.notes[idx] = [];
+        save();
+        renderGrid();
+    }
+
+    function undo() {
+        if (!state || state.history.length === 0 || state.complete) return;
+        var h = state.history.pop();
+        if (h.type === 'place' || h.type === 'erase') {
+            state.grid[h.idx] = h.prev;
+            state.notes[h.idx] = h.prevNotes;
+        } else if (h.type === 'note') {
+            if (h.had) {
+                state.notes[h.idx].push(h.num);
+                state.notes[h.idx].sort();
+            } else {
+                var ni = state.notes[h.idx].indexOf(h.num);
+                if (ni >= 0) state.notes[h.idx].splice(ni, 1);
+            }
+        }
+        save();
+        renderGrid();
+    }
+
+    function hint() {
+        if (!state || state.complete) return;
+        // Find an empty cell and reveal it
+        var empties = [];
+        for (var i = 0; i < 81; i++) {
+            if (state.grid[i] === 0) empties.push(i);
+        }
+        if (empties.length === 0) return;
+        var idx = empties[randInt(empties.length)];
+        state.grid[idx] = state.solution[idx];
+        state.notes[idx] = [];
+        state.puzzle[idx] = state.solution[idx]; // Mark as given so it can't be changed
+        state.hintsUsed++;
+        state.selected = idx;
+        // Remove notes from peers
+        SudokuEngine.peers[idx].forEach(function(p) {
+            var pi = state.notes[p].indexOf(state.solution[idx]);
+            if (pi >= 0) state.notes[p].splice(pi, 1);
+        });
+        save();
+        checkWin();
+        renderGrid();
+    }
+
+    function toggleNotes() {
+        if (!state) return;
+        state.notesMode = !state.notesMode;
+        renderGrid();
+    }
+
+    function checkWin() {
+        if (!state) return;
+        for (var i = 0; i < 81; i++) {
+            if (state.grid[i] !== state.solution[i]) return;
+        }
+        state.complete = true;
+        stopTimer();
+        Storage.updateStats('sudoku', true, state.timer);
+        Storage.clearGame('sudoku');
+        setTimeout(function() {
+            celebrate();
+            showModal('Glückwunsch!', 'Du hast das Sudoku in ' + formatTime(state.timer) + ' gelöst!',
+                [{ label: 'Neues Spiel', primary: true, action: function() { showScreen('sudoku-diff'); } },
+                 { label: 'Startseite', action: function() { showScreen('home'); } }],
+                '\ud83c\udf89');
+        }, 300);
+    }
+
+    function getConflicts() {
+        if (!state) return {};
+        var conflicts = {};
+        for (var i = 0; i < 81; i++) {
+            if (state.grid[i] === 0 || state.puzzle[i] !== 0) continue;
+            if (state.grid[i] !== state.solution[i]) {
+                conflicts[i] = true;
+            }
+        }
+        return conflicts;
+    }
+
+    function getRemainingCount(num) {
+        if (!state) return 0;
+        var count = 0;
+        for (var i = 0; i < 81; i++) {
+            if (state.grid[i] === num) count++;
+        }
+        return 9 - count;
+    }
+
+    function renderGrid() {
+        if (!state) return;
+        var grid = document.getElementById('sudoku-grid');
+        if (!grid) return;
+        var conflicts = getConflicts();
+        var selectedNum = state.selected >= 0 ? state.grid[state.selected] : 0;
+        var selectedRow = state.selected >= 0 ? SudokuEngine.getRow(state.selected) : -1;
+        var selectedCol = state.selected >= 0 ? SudokuEngine.getCol(state.selected) : -1;
+        var selectedBox = state.selected >= 0 ? SudokuEngine.getBox(state.selected) : -1;
+
+        var html = '';
+        for (var i = 0; i < 81; i++) {
+            var r = SudokuEngine.getRow(i), c = SudokuEngine.getCol(i), b = SudokuEngine.getBox(i);
+            var classes = ['sudoku-cell'];
+
+            // Box borders
+            if (c % 3 === 2 && c < 8) classes.push('box-right');
+            if (r % 3 === 2 && r < 8) classes.push('box-bottom');
+            if (c % 3 === 0) classes.push('box-left');
+            if (r % 3 === 0) classes.push('box-top');
+
+            if (state.puzzle[i] !== 0) classes.push('given');
+            else if (state.grid[i] !== 0) classes.push('user');
+
+            if (i === state.selected) classes.push('selected');
+            else if (state.selected >= 0 && (r === selectedRow || c === selectedCol || b === selectedBox)) {
+                classes.push('peer-highlight');
+            }
+            if (selectedNum > 0 && state.grid[i] === selectedNum && i !== state.selected) {
+                classes.push('same-number');
+            }
+            if (conflicts[i]) classes.push('conflict');
+
+            var content = '';
+            if (state.grid[i] !== 0) {
+                content = state.grid[i];
+            } else if (state.notes[i].length > 0) {
+                content = '<div class="sudoku-notes">';
+                for (var n = 1; n <= 9; n++) {
+                    content += '<div class="sudoku-note">' + (state.notes[i].indexOf(n) >= 0 ? n : '') + '</div>';
+                }
+                content += '</div>';
+            }
+
+            html += '<div class="' + classes.join(' ') + '" data-idx="' + i + '">' + content + '</div>';
+        }
+        grid.innerHTML = html;
+
+        // Numpad remaining counts
+        for (var n = 1; n <= 9; n++) {
+            var rem = getRemainingCount(n);
+            var remEl = document.getElementById('numpad-rem-' + n);
+            if (remEl) remEl.textContent = rem > 0 ? rem : '';
+            var btnEl = document.getElementById('numpad-btn-' + n);
+            if (btnEl) {
+                if (rem <= 0) btnEl.classList.add('all-placed');
+                else btnEl.classList.remove('all-placed');
+            }
+        }
+
+        // Notes button state
+        var notesBtn = document.getElementById('sudoku-notes-btn');
+        if (notesBtn) {
+            if (state.notesMode) notesBtn.classList.add('notes-active');
+            else notesBtn.classList.remove('notes-active');
+        }
+    }
+
+    return {
+        newGame: newGame,
+        loadSaved: loadSaved,
+        save: save,
+        selectCell: selectCell,
+        placeNumber: placeNumber,
+        erase: erase,
+        undo: undo,
+        hint: hint,
+        toggleNotes: toggleNotes,
+        renderGrid: renderGrid,
+        state: function() { return state; },
+        stopTimer: stopTimer,
+        DIFF_NAMES: DIFF_NAMES,
+        DIFF_STARS: DIFF_STARS
+    };
+})();
+
+/* Sudoku difficulty screen */
+registerScreen('sudoku-diff', function() {
+    var hasSave = Storage.hasGame('sudoku');
+    var html = '<div class="header">' +
+        '<button class="header-back" onclick="SudokuGame.stopTimer();goBack()">&#8592;</button>' +
+        '<div class="header-title">Sudoku</div></div>' +
+        '<div class="diff-screen">';
+
+    if (hasSave) {
+        html += '<div style="margin-bottom:20px">' +
+            '<div class="diff-item" onclick="showScreen(\'sudoku\',{resume:true})" style="border-color:var(--success)">' +
+            '<span class="diff-item-name" style="color:var(--success)">&#9654; Fortsetzen</span></div></div>';
+    }
+
+    html += '<div class="diff-title">Neues Spiel</div><div class="diff-list">';
+    for (var i = 0; i < 5; i++) {
+        html += '<div class="diff-item" onclick="showScreen(\'sudoku\',{difficulty:' + i + '})">' +
+            '<span class="diff-item-name">' + SudokuGame.DIFF_NAMES[i] + '</span>' +
+            '<span class="diff-item-stars">' + SudokuGame.DIFF_STARS[i] + '</span></div>';
+    }
+    html += '</div></div>';
+    return html;
+});
+
+/* Sudoku game screen */
+registerScreen('sudoku', function(params) {
+    var diffName = '';
+    if (params.resume) {
+        var s = SudokuGame.loadSaved();
+        if (s) diffName = SudokuGame.DIFF_NAMES[s.difficulty];
+    }
+    if (!params.resume || !SudokuGame.state()) {
+        var d = params.difficulty || 0;
+        SudokuGame.newGame(d);
+        diffName = SudokuGame.DIFF_NAMES[d];
+    }
+
+    var numpad = '';
+    for (var n = 1; n <= 9; n++) {
+        numpad += '<div class="numpad-btn" id="numpad-btn-' + n + '" data-num="' + n + '">' +
+            n + '<span class="numpad-remaining" id="numpad-rem-' + n + '"></span></div>';
+    }
+
+    return '<div class="header">' +
+        '<button class="header-back" onclick="SudokuGame.save();SudokuGame.stopTimer();goBack()">&#8592;</button>' +
+        '<div class="header-title"><span class="badge badge-amber">' + diffName + '</span></div>' +
+        '<div class="header-right"><span class="timer" id="sudoku-timer">' + formatTime(SudokuGame.state().timer) + '</span></div></div>' +
+        '<div class="sudoku-container">' +
+        '<div class="sudoku-grid-wrapper"><div class="sudoku-grid" id="sudoku-grid"></div></div>' +
+        '<div class="sudoku-controls">' +
+        '<div class="sudoku-numpad" id="sudoku-numpad">' + numpad + '</div>' +
+        '<div class="sudoku-actions">' +
+        '<button class="action-btn" onclick="SudokuGame.undo()"><span class="action-icon">&#8630;</span>Rückgängig</button>' +
+        '<button class="action-btn" id="sudoku-notes-btn" onclick="SudokuGame.toggleNotes()"><span class="action-icon">&#9998;</span>Notizen</button>' +
+        '<button class="action-btn" onclick="SudokuGame.erase()"><span class="action-icon">&#10060;</span>Löschen</button>' +
+        '<button class="action-btn" onclick="SudokuGame.hint()"><span class="action-icon">&#128161;</span>Hinweis</button>' +
+        '</div></div></div>';
+}, function() {
+    SudokuGame.renderGrid();
+    // Grid click handler
+    var grid = document.getElementById('sudoku-grid');
+    if (grid) {
+        grid.addEventListener('click', function(e) {
+            var cell = e.target.closest('.sudoku-cell');
+            if (cell) SudokuGame.selectCell(parseInt(cell.dataset.idx));
+        });
+    }
+    // Numpad click handler
+    var numpad = document.getElementById('sudoku-numpad');
+    if (numpad) {
+        numpad.addEventListener('click', function(e) {
+            var btn = e.target.closest('.numpad-btn');
+            if (btn) SudokuGame.placeNumber(parseInt(btn.dataset.num));
+        });
+    }
+});
+
+
+/* =======================================================
+   MAHJONG SOLITAIRE
+   ======================================================= */
+var MJSolitaire = (function() {
+    var state = null;
+    var canvas = null;
+    var ctx = null;
+    var timerInterval = null;
+
+    // Tile dimensions
+    var TW = 44, TH = 56, DEPTH = 6;
+
+    // Tile types
+    var TILE_TYPES = [];
+    // 3 suits x 9 ranks
+    var SUIT_NAMES = ['man', 'pin', 'sou'];
+    var SUIT_LABELS = ['m', 'p', 's'];
+    var SUIT_CHARS = [
+        ['\u4e00','\u4e8c','\u4e09','\u56db','\u4e94','\u516d','\u4e03','\u516b','\u4e5d'],
+        ['\u2460','\u2461','\u2462','\u2463','\u2464','\u2465','\u2466','\u2467','\u2468'],
+        ['1','2','3','4','5','6','7','8','9']
+    ];
+    var WIND_CHARS = ['\u6771','\u5357','\u897f','\u5317']; // East South West North
+    var DRAGON_CHARS = ['\u767d','\u767c','\u4e2d']; // Haku Hatsu Chun
+
+    (function buildTypes() {
+        for (var s = 0; s < 3; s++) {
+            for (var r = 0; r < 9; r++) {
+                TILE_TYPES.push({ suit: SUIT_NAMES[s], rank: r + 1, label: (r+1) + SUIT_LABELS[s], matchGroup: s * 9 + r });
+            }
+        }
+        for (var w = 0; w < 4; w++) {
+            TILE_TYPES.push({ suit: 'wind', rank: w, label: WIND_CHARS[w], matchGroup: 27 + w });
+        }
+        for (var d = 0; d < 3; d++) {
+            TILE_TYPES.push({ suit: 'dragon', rank: d, label: DRAGON_CHARS[d], matchGroup: 31 + d });
+        }
+        // Flowers (all match each other) - group 34
+        for (var f = 0; f < 4; f++) {
+            TILE_TYPES.push({ suit: 'flower', rank: f, label: '\u2740', matchGroup: 34 });
+        }
+        // Seasons (all match each other) - group 35
+        for (var s = 0; s < 4; s++) {
+            TILE_TYPES.push({ suit: 'season', rank: s, label: '\u2600', matchGroup: 35 });
+        }
+    })();
+
+    // Layouts
+    var LAYOUTS = {
+        turtle: generateTurtleLayout(),
+        pyramid: generatePyramidLayout(),
+        cross: generateCrossLayout(),
+        fortress: generateFortressLayout()
+    };
+
+    function generateTurtleLayout() {
+        var positions = [];
+        // Layer 0: 12x8 minus corners
+        var l0 = [
+            [0,0,1,1,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,1,1,0,0]
+        ];
+        // Layer 1: 10x6
+        var l1 = [
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ];
+        // Layer 2: 8x4
+        var l2 = [
+            [0,0,0,0,0,0,0,0],
+            [0,0,1,1,1,1,0,0],
+            [0,0,1,1,1,1,0,0],
+            [0,0,0,0,0,0,0,0]
+        ];
+        // Layer 3: 4x2
+        var l3 = [
+            [0,0,0,0],
+            [0,1,1,0]
+        ];
+        // Layer 4: 2x1 (cap)
+        var l4 = [[1]];
+
+        function addLayer(map, layer, offR, offC) {
+            for (var r = 0; r < map.length; r++) {
+                for (var c = 0; c < map[r].length; c++) {
+                    if (map[r][c]) positions.push({ r: r + offR, c: c + offC, layer: layer });
+                }
+            }
+        }
+        addLayer(l0, 0, 0, 0);
+        addLayer(l1, 1, 1, 1);
+        addLayer(l2, 2, 2, 2);
+        addLayer(l3, 3, 3, 4);
+        addLayer(l4, 4, 3.5, 5.5);
+
+        // Ensure even number of positions
+        while (positions.length % 2 !== 0) positions.pop();
+        return positions;
+    }
+
+    function generatePyramidLayout() {
+        var positions = [];
+        // Layer 0: 10x7 full
+        for (var r = 0; r < 7; r++)
+            for (var c = 0; c < 10; c++)
+                positions.push({ r: r, c: c, layer: 0 });
+        // Layer 1: 8x5
+        for (var r = 0; r < 5; r++)
+            for (var c = 0; c < 8; c++)
+                positions.push({ r: r+1, c: c+1, layer: 1 });
+        // Layer 2: 6x3
+        for (var r = 0; r < 3; r++)
+            for (var c = 0; c < 6; c++)
+                positions.push({ r: r+2, c: c+2, layer: 2 });
+        // Layer 3: 4x1
+        for (var c = 0; c < 4; c++)
+            positions.push({ r: 3, c: c+3, layer: 3 });
+        while (positions.length % 2 !== 0) positions.pop();
+        return positions;
+    }
+
+    function generateCrossLayout() {
+        var positions = [];
+        // Layer 0: cross shape
+        for (var r = 0; r < 10; r++) {
+            for (var c = 0; c < 10; c++) {
+                var inVert = c >= 3 && c <= 6;
+                var inHoriz = r >= 3 && r <= 6;
+                if (inVert || inHoriz) positions.push({ r: r, c: c, layer: 0 });
+            }
+        }
+        // Layer 1: smaller cross
+        for (var r = 1; r < 9; r++) {
+            for (var c = 1; c < 9; c++) {
+                var inVert = c >= 3 && c <= 6;
+                var inHoriz = r >= 3 && r <= 6;
+                if (inVert && inHoriz) positions.push({ r: r, c: c, layer: 1 });
+            }
+        }
+        // Layer 2: center 2x2
+        for (var r = 4; r <= 5; r++)
+            for (var c = 4; c <= 5; c++)
+                positions.push({ r: r, c: c, layer: 2 });
+        while (positions.length % 2 !== 0) positions.pop();
+        return positions;
+    }
+
+    function generateFortressLayout() {
+        var positions = [];
+        // Layer 0: fortress shape - walls + courtyard
+        for (var r = 0; r < 8; r++) {
+            for (var c = 0; c < 10; c++) {
+                var isWall = r === 0 || r === 7 || c === 0 || c === 9;
+                var isInner = r >= 2 && r <= 5 && c >= 2 && c <= 7;
+                if (isWall || isInner) positions.push({ r: r, c: c, layer: 0 });
+            }
+        }
+        // Layer 1: inner
+        for (var r = 2; r <= 5; r++)
+            for (var c = 3; c <= 6; c++)
+                positions.push({ r: r, c: c, layer: 1 });
+        // Layer 2: center
+        for (var r = 3; r <= 4; r++)
+            for (var c = 4; c <= 5; c++)
+                positions.push({ r: r, c: c, layer: 2 });
+        while (positions.length % 2 !== 0) positions.pop();
+        return positions;
+    }
+
+    function tilesMatch(a, b) {
+        return a.matchGroup === b.matchGroup;
+    }
+
+    function isFree(board, idx) {
+        var tile = board[idx];
+        if (tile.removed) return false;
+
+        // Check above: any tile on a higher layer that overlaps
+        for (var i = 0; i < board.length; i++) {
+            if (i === idx || board[i].removed) continue;
+            if (board[i].layer > tile.layer) {
+                // Check overlap (tiles are 1 unit wide, 1 unit tall conceptually)
+                if (Math.abs(board[i].r - tile.r) < 1 && Math.abs(board[i].c - tile.c) < 1) return false;
+            }
+        }
+
+        // Check left and right blocking
+        var blockedLeft = false, blockedRight = false;
+        for (var i = 0; i < board.length; i++) {
+            if (i === idx || board[i].removed) continue;
+            if (board[i].layer !== tile.layer) continue;
+            if (Math.abs(board[i].r - tile.r) < 0.9) {
+                if (Math.abs(board[i].c - (tile.c - 1)) < 0.1) blockedLeft = true;
+                if (Math.abs(board[i].c - (tile.c + 1)) < 0.1) blockedRight = true;
+            }
+        }
+        return !(blockedLeft && blockedRight);
+    }
+
+    function findFreeTiles(board) {
+        var free = [];
+        for (var i = 0; i < board.length; i++) {
+            if (!board[i].removed && isFree(board, i)) free.push(i);
+        }
+        return free;
+    }
+
+    function findMatches(board) {
+        var free = findFreeTiles(board);
+        var matches = [];
+        for (var i = 0; i < free.length; i++) {
+            for (var j = i + 1; j < free.length; j++) {
+                if (tilesMatch(board[free[i]], board[free[j]])) {
+                    matches.push([free[i], free[j]]);
+                }
+            }
+        }
+        return matches;
+    }
+
+    function generateBoard(layoutName) {
+        var layout = LAYOUTS[layoutName];
+        if (!layout) return null;
+        var numTiles = layout.length;
+
+        // Build tile pool with pairs
+        // We need numTiles/2 pairs
+        var numPairs = numTiles / 2;
+        var pool = [];
+
+        // Build available match groups - standard tiles have 4 copies (2 pairs each)
+        // flowers/seasons have 4 unique tiles in same group
+        var groupPairs = [];
+        // Suits and honors: groups 0-33, each has 4 copies = 2 pairs
+        for (var g = 0; g < 34; g++) {
+            groupPairs.push(g);
+            groupPairs.push(g);
+        }
+        // Flowers group 34: 4 tiles = 2 pairs
+        groupPairs.push(34);
+        groupPairs.push(34);
+        // Seasons group 35: 4 tiles = 2 pairs
+        groupPairs.push(35);
+        groupPairs.push(35);
+
+        shuffleArray(groupPairs);
+
+        // Use reverse-solve: place all tiles, then assign pairs from free tiles
+        var board = [];
+        for (var i = 0; i < layout.length; i++) {
+            board.push({
+                r: layout[i].r,
+                c: layout[i].c,
+                layer: layout[i].layer,
+                matchGroup: -1,
+                removed: false,
+                typeIndex: -1
+            });
+        }
+
+        // Reverse-solve: remove pairs from outside in
+        var assigned = [];
+        var boardCopy = board.map(function(t) { return { r: t.r, c: t.c, layer: t.layer, removed: false }; });
+        var pairIdx = 0;
+
+        var maxAttempts = 500;
+        var attempts = 0;
+        while (pairIdx < numPairs && attempts < maxAttempts) {
+            attempts++;
+            var free = findFreeTiles(boardCopy);
+            if (free.length < 2) break;
+
+            // Pick 2 random free tiles
+            shuffleArray(free);
+            var a = free[0], b = free[1];
+            var group = groupPairs[pairIdx % groupPairs.length];
+
+            board[a].matchGroup = group;
+            board[b].matchGroup = group;
+
+            // Find type index for this group
+            var typeForGroup = [];
+            for (var t = 0; t < TILE_TYPES.length; t++) {
+                if (TILE_TYPES[t].matchGroup === group) typeForGroup.push(t);
+            }
+            board[a].typeIndex = typeForGroup[randInt(typeForGroup.length)];
+            board[b].typeIndex = typeForGroup[randInt(typeForGroup.length)];
+
+            boardCopy[a].removed = true;
+            boardCopy[b].removed = true;
+            assigned.push(a, b);
+            pairIdx++;
+        }
+
+        // Any unassigned tiles (shouldn't happen with good layout)
+        for (var i = 0; i < board.length; i++) {
+            if (board[i].matchGroup === -1) {
+                board[i].removed = true; // Hide unassigned
+            }
+        }
+
+        return board;
+    }
+
+    function newGame(layoutName, difficulty) {
+        var board = generateBoard(layoutName);
+        if (!board) return null;
+
+        state = {
+            board: board,
+            layoutName: layoutName,
+            difficulty: difficulty, // 0=easy, 1=medium, 2=hard
+            selected: -1,
+            timer: 0,
+            hintsLeft: difficulty === 0 ? 999 : (difficulty === 1 ? 5 : 1),
+            shufflesLeft: difficulty === 0 ? 999 : (difficulty === 1 ? 3 : 0),
+            history: [],
+            complete: false,
+            tilesRemaining: board.filter(function(t) { return !t.removed; }).length
+        };
+
+        startTimer();
+        render();
+        return state;
+    }
+
+    function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(function() {
+            if (state && !state.complete) {
+                state.timer++;
+                var el = document.getElementById('mj-timer');
+                if (el) el.textContent = formatTime(state.timer);
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function getTileDisplayInfo(tile) {
+        if (tile.typeIndex < 0) return { text: '?', color: '#333', sub: '' };
+        var type = TILE_TYPES[tile.typeIndex];
+        var text = '', color = '#333', sub = '';
+        if (type.suit === 'man') {
+            text = type.rank + '';
+            sub = '\u4e07';
+            color = '#c41e1e';
+        } else if (type.suit === 'pin') {
+            text = type.rank + '';
+            sub = '\u25cf';
+            color = '#1d5cb5';
+        } else if (type.suit === 'sou') {
+            text = type.rank + '';
+            sub = '\u7af9';
+            color = '#0d7a50';
+        } else if (type.suit === 'wind') {
+            text = WIND_CHARS[type.rank];
+            color = '#1a1a2e';
+        } else if (type.suit === 'dragon') {
+            text = DRAGON_CHARS[type.rank];
+            color = type.rank === 2 ? '#c41e1e' : (type.rank === 1 ? '#0d7a50' : '#1a1a2e');
+        } else if (type.suit === 'flower') {
+            text = '\u2740';
+            color = '#c4760d';
+        } else if (type.suit === 'season') {
+            text = '\u2600';
+            color = '#c4760d';
+        }
+        return { text: text, color: color, sub: sub, suit: type.suit };
+    }
+
+    function render() {
+        if (!state || !canvas) return;
+        ctx = canvas.getContext('2d');
+
+        // Calculate bounds
+        var minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity, maxL = 0;
+        state.board.forEach(function(t) {
+            if (t.removed) return;
+            if (t.r < minR) minR = t.r;
+            if (t.r > maxR) maxR = t.r;
+            if (t.c < minC) minC = t.c;
+            if (t.c > maxC) maxC = t.c;
+            if (t.layer > maxL) maxL = t.layer;
+        });
+
+        var boardW = (maxC - minC + 1) * TW + maxL * DEPTH + TW;
+        var boardH = (maxR - minR + 1) * TH + maxL * DEPTH + TH;
+
+        // Fit to canvas wrapper
+        var wrap = canvas.parentElement;
+        var scale = Math.min((wrap.clientWidth - 16) / boardW, (wrap.clientHeight - 16) / boardH, 1.5);
+
+        canvas.width = boardW * scale;
+        canvas.height = boardH * scale;
+
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        var free = {};
+        findFreeTiles(state.board).forEach(function(i) { free[i] = true; });
+
+        // Draw tiles from back to front
+        var sorted = [];
+        for (var i = 0; i < state.board.length; i++) {
+            if (!state.board[i].removed) sorted.push(i);
+        }
+        sorted.sort(function(a, b) {
+            var ta = state.board[a], tb = state.board[b];
+            return ta.layer - tb.layer || ta.r - tb.r || ta.c - tb.c;
+        });
+
+        sorted.forEach(function(idx) {
+            var tile = state.board[idx];
+            var x = (tile.c - minC) * TW + tile.layer * DEPTH;
+            var y = (tile.r - minR) * TH - tile.layer * DEPTH;
+            var w = TW - 3, h = TH - 3;
+            var r = 4; // corner radius
+            var isFr = !!free[idx];
+            var isSel = idx === state.selected;
+
+            // Soft drop shadow
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.25)';
+            ctx.shadowBlur = 6;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 3;
+            ctx.fillStyle = '#8a7050';
+            ctx.beginPath();
+            ctx.roundRect(x + DEPTH, y + DEPTH, w, h, r);
+            ctx.fill();
+            ctx.restore();
+
+            // 3D right edge
+            ctx.fillStyle = '#9a8060';
+            ctx.beginPath();
+            ctx.moveTo(x + w, y + r);
+            ctx.lineTo(x + w + DEPTH, y + DEPTH + r);
+            ctx.lineTo(x + w + DEPTH, y + DEPTH + h - r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3D bottom edge
+            ctx.fillStyle = '#7a6545';
+            ctx.beginPath();
+            ctx.moveTo(x + r, y + h);
+            ctx.lineTo(x + DEPTH + r, y + h + DEPTH);
+            ctx.lineTo(x + DEPTH + w - r, y + h + DEPTH);
+            ctx.lineTo(x + w, y + h);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3D bottom-right corner
+            ctx.fillStyle = '#8a7050';
+            ctx.beginPath();
+            ctx.moveTo(x + w, y + h);
+            ctx.lineTo(x + w + DEPTH, y + h + DEPTH);
+            ctx.lineTo(x + w + DEPTH, y + h + DEPTH - r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(x + w, y + h);
+            ctx.lineTo(x + w + DEPTH, y + h + DEPTH);
+            ctx.lineTo(x + w + DEPTH - r, y + h + DEPTH);
+            ctx.lineTo(x + w - r, y + h);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tile face with gradient
+            var faceGrad = ctx.createLinearGradient(x, y, x, y + h);
+            if (isSel) {
+                faceGrad.addColorStop(0, '#fff8e0');
+                faceGrad.addColorStop(1, '#f5e6b0');
+            } else if (isFr) {
+                faceGrad.addColorStop(0, '#fffef8');
+                faceGrad.addColorStop(1, '#f0e8d0');
+            } else {
+                faceGrad.addColorStop(0, '#eae6dc');
+                faceGrad.addColorStop(1, '#d8d2c4');
+            }
+            ctx.fillStyle = faceGrad;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.fill();
+
+            // Inner highlight (top-left bevel)
+            var highlightGrad = ctx.createLinearGradient(x, y, x, y + h * 0.4);
+            highlightGrad.addColorStop(0, 'rgba(255,255,255,0.6)');
+            highlightGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = highlightGrad;
+            ctx.beginPath();
+            ctx.roundRect(x + 1, y + 1, w - 2, h * 0.4, [r, r, 0, 0]);
+            ctx.fill();
+
+            // Border
+            ctx.strokeStyle = isSel ? '#d4850d' : 'rgba(160,140,110,0.6)';
+            ctx.lineWidth = isSel ? 2 : 0.8;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.stroke();
+
+            // Selected glow
+            if (isSel) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(212,133,13,0.5)';
+                ctx.shadowBlur = 10;
+                ctx.strokeStyle = 'rgba(212,133,13,0.7)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Tile content
+            var info = getTileDisplayInfo(tile);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (info.sub) {
+                // Number tiles: large number + small suit indicator
+                ctx.fillStyle = isFr ? info.color : '#aaa';
+                ctx.font = 'bold ' + Math.floor(TH * 0.38) + 'px "Noto Serif", Georgia, serif';
+                ctx.fillText(info.text, x + w / 2, y + h * 0.4);
+                ctx.font = Math.floor(TH * 0.22) + 'px "Noto Serif", Georgia, serif';
+                ctx.globalAlpha = isFr ? 0.7 : 0.4;
+                ctx.fillText(info.sub, x + w / 2, y + h * 0.72);
+                ctx.globalAlpha = 1;
+            } else {
+                // Honor tiles: single large character
+                ctx.fillStyle = isFr ? info.color : '#aaa';
+                ctx.font = 'bold ' + Math.floor(TH * 0.45) + 'px "Noto Serif", Georgia, serif';
+                ctx.fillText(info.text, x + w / 2, y + h * 0.48);
+            }
+        });
+
+        ctx.restore();
+
+        // Update info
+        var remEl = document.getElementById('mj-remaining');
+        if (remEl) remEl.textContent = 'Steine: ' + state.tilesRemaining;
+        var matchEl = document.getElementById('mj-matches');
+        if (matchEl) matchEl.textContent = 'Paare: ' + findMatches(state.board).length;
+    }
+
+    function handleClick(e) {
+        if (!state || state.complete || !canvas) return;
+        var rect = canvas.getBoundingClientRect();
+        var mx = e.clientX - rect.left;
+        var my = e.clientY - rect.top;
+
+        // Reverse scale
+        var minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity, maxL = 0;
+        state.board.forEach(function(t) {
+            if (t.removed) return;
+            if (t.r < minR) minR = t.r;
+            if (t.r > maxR) maxR = t.r;
+            if (t.c < minC) minC = t.c;
+            if (t.c > maxC) maxC = t.c;
+            if (t.layer > maxL) maxL = t.layer;
+        });
+        var boardW = (maxC - minC + 1) * TW + maxL * DEPTH + TW;
+        var boardH = (maxR - minR + 1) * TH + maxL * DEPTH + TH;
+        var wrap = canvas.parentElement;
+        var scale = Math.min((wrap.clientWidth - 16) / boardW, (wrap.clientHeight - 16) / boardH, 1.5);
+
+        var cx = mx / scale;
+        var cy = my / scale;
+
+        // Find clicked tile (top layer first)
+        var clicked = -1;
+        var sorted = [];
+        for (var i = 0; i < state.board.length; i++) {
+            if (!state.board[i].removed) sorted.push(i);
+        }
+        sorted.sort(function(a, b) { return state.board[b].layer - state.board[a].layer; });
+
+        for (var k = 0; k < sorted.length; k++) {
+            var idx = sorted[k];
+            var tile = state.board[idx];
+            var x = (tile.c - minC) * TW + tile.layer * DEPTH;
+            var y = (tile.r - minR) * TH - tile.layer * DEPTH;
+            if (cx >= x && cx <= x + TW - 2 && cy >= y && cy <= y + TH - 2) {
+                clicked = idx;
+                break;
+            }
+        }
+
+        if (clicked < 0) { state.selected = -1; render(); return; }
+        if (!isFree(state.board, clicked)) { return; }
+
+        if (state.selected < 0) {
+            state.selected = clicked;
+        } else if (state.selected === clicked) {
+            state.selected = -1;
+        } else {
+            // Try to match
+            if (tilesMatch(state.board[state.selected], state.board[clicked])) {
+                // Remove pair
+                state.history.push([state.selected, clicked]);
+                state.board[state.selected].removed = true;
+                state.board[clicked].removed = true;
+                state.tilesRemaining -= 2;
+                state.selected = -1;
+                checkWin();
+            } else {
+                state.selected = clicked;
+            }
+        }
+        render();
+    }
+
+    function checkWin() {
+        if (!state) return;
+        if (state.tilesRemaining <= 0) {
+            state.complete = true;
+            stopTimer();
+            Storage.updateStats('mj_solitaire', true, state.timer);
+            Storage.clearGame('mj_solitaire');
+            setTimeout(function() {
+                celebrate();
+                showModal('Glückwunsch!', 'Alle Steine entfernt in ' + formatTime(state.timer) + '!',
+                    [{ label: 'Neues Spiel', primary: true, action: function() { showScreen('mj-layout'); } },
+                     { label: 'Startseite', action: function() { showScreen('home'); } }],
+                    '\ud83c\udf89');
+            }, 300);
+        } else if (findMatches(state.board).length === 0) {
+            // No more moves
+            setTimeout(function() {
+                showModal('Keine Zuege mehr', 'Es gibt keine passenden Paare mehr.',
+                    [{ label: 'Mischen', primary: true, action: function() { doShuffle(); } },
+                     { label: 'Neues Spiel', action: function() { showScreen('mj-layout'); } }]);
+            }, 300);
+        }
+    }
+
+    function doHint() {
+        if (!state || state.complete || state.hintsLeft <= 0) return;
+        var matches = findMatches(state.board);
+        if (matches.length > 0) {
+            state.hintsLeft--;
+            var pair = matches[randInt(matches.length)];
+            state.selected = pair[0];
+            render();
+            // Flash the second tile
+            setTimeout(function() {
+                state.selected = pair[1];
+                render();
+                setTimeout(function() { state.selected = -1; render(); }, 800);
+            }, 800);
+        }
+    }
+
+    function doShuffle() {
+        if (!state || state.complete || state.shufflesLeft <= 0) return;
+        state.shufflesLeft--;
+        // Collect remaining tiles' type info
+        var remaining = [];
+        for (var i = 0; i < state.board.length; i++) {
+            if (!state.board[i].removed) {
+                remaining.push({ matchGroup: state.board[i].matchGroup, typeIndex: state.board[i].typeIndex });
+            }
+        }
+        shuffleArray(remaining);
+        var j = 0;
+        for (var i = 0; i < state.board.length; i++) {
+            if (!state.board[i].removed) {
+                state.board[i].matchGroup = remaining[j].matchGroup;
+                state.board[i].typeIndex = remaining[j].typeIndex;
+                j++;
+            }
+        }
+        state.selected = -1;
+        render();
+    }
+
+    function doUndo() {
+        if (!state || state.history.length === 0) return;
+        var pair = state.history.pop();
+        state.board[pair[0]].removed = false;
+        state.board[pair[1]].removed = false;
+        state.tilesRemaining += 2;
+        state.selected = -1;
+        render();
+    }
+
+    return {
+        newGame: newGame,
+        render: render,
+        handleClick: handleClick,
+        doHint: doHint,
+        doShuffle: doShuffle,
+        doUndo: doUndo,
+        stopTimer: stopTimer,
+        setCanvas: function(c) { canvas = c; },
+        state: function() { return state; }
+    };
+})();
+
+/* MJ Solitaire layout select */
+registerScreen('mj-layout', function() {
+    return '<div class="header">' +
+        '<button class="header-back" onclick="goBack()">&#8592;</button>' +
+        '<div class="header-title">Mahjong Solitaire</div></div>' +
+        '<div class="diff-title" style="padding-top:16px">Layout wählen</div>' +
+        '<div class="layout-grid">' +
+        '<div class="layout-card" onclick="showScreen(\'mj-diff\',{layout:\'turtle\'})">' +
+            '<div class="layout-card-icon">&#128034;</div>' +
+            '<div class="layout-card-name">Schildkr\u00f6te</div>' +
+            '<div class="layout-card-info">Klassisch, 5 Ebenen</div></div>' +
+        '<div class="layout-card" onclick="showScreen(\'mj-diff\',{layout:\'pyramid\'})">' +
+            '<div class="layout-card-icon">&#9650;</div>' +
+            '<div class="layout-card-name">Pyramide</div>' +
+            '<div class="layout-card-info">4 Ebenen</div></div>' +
+        '<div class="layout-card" onclick="showScreen(\'mj-diff\',{layout:\'cross\'})">' +
+            '<div class="layout-card-icon">&#10010;</div>' +
+            '<div class="layout-card-name">Kreuz</div>' +
+            '<div class="layout-card-info">3 Ebenen</div></div>' +
+        '<div class="layout-card" onclick="showScreen(\'mj-diff\',{layout:\'fortress\'})">' +
+            '<div class="layout-card-icon">&#127984;</div>' +
+            '<div class="layout-card-name">Festung</div>' +
+            '<div class="layout-card-info">3 Ebenen</div></div>' +
+        '</div>';
+});
+
+/* MJ Solitaire difficulty select */
+var mjSelectedLayout = 'turtle';
+registerScreen('mj-diff', function(params) {
+    mjSelectedLayout = params.layout || 'turtle';
+    return '<div class="header">' +
+        '<button class="header-back" onclick="goBack()">&#8592;</button>' +
+        '<div class="header-title">Schwierigkeit</div></div>' +
+        '<div class="diff-screen"><div class="diff-list">' +
+        '<div class="diff-item" onclick="showScreen(\'mj-solitaire\',{layout:\'' + mjSelectedLayout + '\',diff:0})">' +
+            '<span class="diff-item-name">Leicht</span><span class="diff-item-stars">Unbegrenzte Hinweise</span></div>' +
+        '<div class="diff-item" onclick="showScreen(\'mj-solitaire\',{layout:\'' + mjSelectedLayout + '\',diff:1})">' +
+            '<span class="diff-item-name">Mittel</span><span class="diff-item-stars">5 Hinweise, 3 Mischen</span></div>' +
+        '<div class="diff-item" onclick="showScreen(\'mj-solitaire\',{layout:\'' + mjSelectedLayout + '\',diff:2})">' +
+            '<span class="diff-item-name">Schwer</span><span class="diff-item-stars">1 Hinweis, 0 Mischen</span></div>' +
+        '</div></div>';
+});
+
+/* MJ Solitaire game screen */
+registerScreen('mj-solitaire', function(params) {
+    return '<div class="header">' +
+        '<button class="header-back" onclick="MJSolitaire.stopTimer();goBack()">&#8592;</button>' +
+        '<div class="header-title">Mahjong Solitaire</div>' +
+        '<div class="header-right"><span class="timer" id="mj-timer">00:00</span></div></div>' +
+        '<div class="mj-solitaire-container">' +
+        '<div class="mj-canvas-wrap"><canvas id="mj-canvas"></canvas></div>' +
+        '<div class="mj-info-bar">' +
+            '<span class="mj-info-item" id="mj-remaining">Steine: 0</span>' +
+            '<span class="mj-info-item" id="mj-matches">Paare: 0</span>' +
+        '</div>' +
+        '<div class="mj-actions">' +
+            '<button class="btn btn-secondary" onclick="MJSolitaire.doUndo()">&#8630; Rückgängig</button>' +
+            '<button class="btn btn-secondary" onclick="MJSolitaire.doHint()">&#128161; Hinweis</button>' +
+            '<button class="btn btn-secondary" onclick="MJSolitaire.doShuffle()">&#128256; Mischen</button>' +
+        '</div></div>';
+}, function(params) {
+    var c = document.getElementById('mj-canvas');
+    if (c) {
+        MJSolitaire.setCanvas(c);
+        MJSolitaire.newGame(params.layout || 'turtle', params.diff || 0);
+        c.addEventListener('click', MJSolitaire.handleClick);
+        window.addEventListener('resize', function() { MJSolitaire.render(); });
+    }
+});
+
+
+/* =======================================================
+   CLASSIC MAHJONG (RIICHI) ENGINE
+   ======================================================= */
+var RiichiEngine = (function() {
+    // Tile encoding: suit * 10 + rank
+    // man: 10-19, pin: 20-29, sou: 30-39, wind: 41-44, dragon: 51-53
+    var SUIT_MAN = 1, SUIT_PIN = 2, SUIT_SOU = 3, SUIT_WIND = 4, SUIT_DRAGON = 5;
+
+    function makeTile(suit, rank) { return suit * 10 + rank; }
+    function tileSuit(t) { return Math.floor(t / 10); }
+    function tileRank(t) { return t % 10; }
+    function isNumber(t) { var s = tileSuit(t); return s >= 1 && s <= 3; }
+    function isHonor(t) { return tileSuit(t) >= 4; }
+
+    // Build full wall (136 tiles)
+    function buildWall() {
+        var wall = [];
+        for (var s = 1; s <= 3; s++) {
+            for (var r = 1; r <= 9; r++) {
+                for (var c = 0; c < 4; c++) wall.push(makeTile(s, r));
+            }
+        }
+        // Winds: East=1, South=2, West=3, North=4
+        for (var w = 1; w <= 4; w++) {
+            for (var c = 0; c < 4; c++) wall.push(makeTile(4, w));
+        }
+        // Dragons: Haku=1, Hatsu=2, Chun=3
+        for (var d = 1; d <= 3; d++) {
+            for (var c = 0; c < 4; c++) wall.push(makeTile(5, d));
+        }
+        return wall;
+    }
+
+    function sortHand(hand) {
+        return hand.slice().sort(function(a, b) { return a - b; });
+    }
+
+    function tileDisplay(t) {
+        var s = tileSuit(t), r = tileRank(t);
+        if (s === 1) return { text: r + '', suitChar: '\u4e07', cssClass: 'suit-man' };
+        if (s === 2) return { text: r + '', suitChar: '\u25cf', cssClass: 'suit-pin' };
+        if (s === 3) return { text: r + '', suitChar: '\u7af9', cssClass: 'suit-sou' };
+        if (s === 4) {
+            var wc = ['\u6771','\u5357','\u897f','\u5317'];
+            return { text: wc[r-1], suitChar: '', cssClass: 'suit-honor' };
+        }
+        if (s === 5) {
+            var dc = ['\u767d','\u767c','\u4e2d'];
+            return { text: dc[r-1], suitChar: '', cssClass: 'suit-honor' };
+        }
+        return { text: '?', suitChar: '', cssClass: '' };
+    }
+
+    // Count tiles in hand
+    function countTiles(hand) {
+        var counts = {};
+        hand.forEach(function(t) { counts[t] = (counts[t] || 0) + 1; });
+        return counts;
+    }
+
+    // Check if hand is complete (winning)
+    // 4 sets (triplet/sequence) + 1 pair, OR 7 pairs, OR thirteen orphans
+    function isWinningHand(hand) {
+        if (hand.length !== 14) return false;
+        // Seven pairs check
+        if (checkSevenPairs(hand)) return true;
+        // Thirteen orphans check
+        if (checkThirteenOrphans(hand)) return true;
+        // Standard 4 sets + 1 pair
+        return checkStandard(hand);
+    }
+
+    function checkSevenPairs(hand) {
+        var counts = countTiles(hand);
+        var pairs = 0;
+        for (var k in counts) {
+            if (counts[k] === 2) pairs++;
+            else if (counts[k] === 4) pairs += 2; // two pairs of same tile
+            else return false;
+        }
+        return pairs === 7;
+    }
+
+    function checkThirteenOrphans(hand) {
+        var orphans = [11,19,21,29,31,39,41,42,43,44,51,52,53];
+        var counts = countTiles(hand);
+        var hasPair = false;
+        for (var i = 0; i < orphans.length; i++) {
+            if (!counts[orphans[i]]) return false;
+            if (counts[orphans[i]] === 2) hasPair = true;
+        }
+        return hasPair;
+    }
+
+    function checkStandard(hand) {
+        var counts = {};
+        hand.forEach(function(t) { counts[t] = (counts[t] || 0) + 1; });
+
+        // Try each possible pair
+        var tiles = Object.keys(counts).map(Number);
+        for (var i = 0; i < tiles.length; i++) {
+            if (counts[tiles[i]] >= 2) {
+                var remaining = {};
+                for (var k in counts) remaining[k] = counts[k];
+                remaining[tiles[i]] -= 2;
+                if (remaining[tiles[i]] === 0) delete remaining[tiles[i]];
+                if (canFormSets(remaining, 4)) return true;
+            }
+        }
+        return false;
+    }
+
+    function canFormSets(counts, needed) {
+        if (needed === 0) {
+            for (var k in counts) { if (counts[k] > 0) return false; }
+            return true;
+        }
+        // Find first tile
+        var first = null;
+        var tiles = Object.keys(counts).map(Number).sort(function(a,b) { return a-b; });
+        for (var i = 0; i < tiles.length; i++) {
+            if (counts[tiles[i]] > 0) { first = tiles[i]; break; }
+        }
+        if (first === null) return false;
+
+        // Try triplet
+        if (counts[first] >= 3) {
+            counts[first] -= 3;
+            if (counts[first] === 0) delete counts[first];
+            if (canFormSets(counts, needed - 1)) { counts[first] = (counts[first] || 0) + 3; return true; }
+            counts[first] = (counts[first] || 0) + 3;
+        }
+        // Try sequence (only for number tiles)
+        if (isNumber(first) && tileRank(first) <= 7) {
+            var t2 = first + 1, t3 = first + 2;
+            if (counts[t2] && counts[t3]) {
+                counts[first]--;
+                counts[t2]--;
+                counts[t3]--;
+                if (counts[first] === 0) delete counts[first];
+                if (counts[t2] === 0) delete counts[t2];
+                if (counts[t3] === 0) delete counts[t3];
+                if (canFormSets(counts, needed - 1)) {
+                    counts[first] = (counts[first] || 0) + 1;
+                    counts[t2] = (counts[t2] || 0) + 1;
+                    counts[t3] = (counts[t3] || 0) + 1;
+                    return true;
+                }
+                counts[first] = (counts[first] || 0) + 1;
+                counts[t2] = (counts[t2] || 0) + 1;
+                counts[t3] = (counts[t3] || 0) + 1;
+            }
+        }
+        return false;
+    }
+
+    // Shanten calculation (distance from tenpai)
+    function calculateShanten(hand) {
+        if (hand.length < 13) return 8;
+        var handToCheck = hand.slice(0, 13); // Use first 13
+        var counts = {};
+        handToCheck.forEach(function(t) { counts[t] = (counts[t] || 0) + 1; });
+
+        var minShanten = 8;
+
+        // Check seven pairs shanten
+        var pairs = 0;
+        for (var k in counts) {
+            if (counts[k] >= 2) pairs++;
+        }
+        var spShanten = 6 - pairs;
+        if (spShanten < minShanten) minShanten = spShanten;
+
+        // Check standard shanten (simplified)
+        // shanten = 8 - 2*mentsu - taatsu - jantai
+        var tiles = Object.keys(counts).map(Number).sort(function(a,b){return a-b;});
+
+        // Try each pair
+        for (var p = 0; p < tiles.length; p++) {
+            if (counts[tiles[p]] >= 2) {
+                var c2 = {};
+                for (var k in counts) c2[k] = counts[k];
+                c2[tiles[p]] -= 2;
+                if (c2[tiles[p]] === 0) delete c2[tiles[p]];
+                var result = countMentsu(c2, 0, 0);
+                var sh = 8 - 2 * result.mentsu - result.taatsu - 1;
+                if (sh < minShanten) minShanten = sh;
+            }
+        }
+
+        // Without pair
+        var result = countMentsu(Object.assign({}, counts), 0, 0);
+        var sh = 8 - 2 * result.mentsu - result.taatsu;
+        if (sh < minShanten) minShanten = sh;
+
+        return Math.max(-1, minShanten);
+    }
+
+    function countMentsu(counts, mentsu, taatsu) {
+        var first = null;
+        var tiles = Object.keys(counts).map(Number).sort(function(a,b){return a-b;});
+        for (var i = 0; i < tiles.length; i++) {
+            if (counts[tiles[i]] > 0) { first = tiles[i]; break; }
+        }
+        if (first === null) return { mentsu: mentsu, taatsu: taatsu };
+
+        var best = { mentsu: mentsu, taatsu: taatsu };
+
+        // Try triplet
+        if (counts[first] >= 3) {
+            counts[first] -= 3;
+            if (counts[first] === 0) delete counts[first];
+            var r = countMentsu(counts, mentsu + 1, taatsu);
+            if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+            counts[first] = (counts[first] || 0) + 3;
+        }
+        // Try sequence
+        if (isNumber(first) && tileRank(first) <= 7) {
+            var t2 = first + 1, t3 = first + 2;
+            if (counts[t2] && counts[t3]) {
+                counts[first]--; counts[t2]--; counts[t3]--;
+                if (counts[first] === 0) delete counts[first];
+                if (counts[t2] === 0) delete counts[t2];
+                if (counts[t3] === 0) delete counts[t3];
+                var r = countMentsu(counts, mentsu + 1, taatsu);
+                if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+                counts[first] = (counts[first] || 0) + 1;
+                counts[t2] = (counts[t2] || 0) + 1;
+                counts[t3] = (counts[t3] || 0) + 1;
+            }
+        }
+        // Try pair (as taatsu)
+        if (counts[first] >= 2) {
+            counts[first] -= 2;
+            if (counts[first] === 0) delete counts[first];
+            var r = countMentsu(counts, mentsu, taatsu + 1);
+            if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+            counts[first] = (counts[first] || 0) + 2;
+        }
+        // Try partial sequence
+        if (isNumber(first) && tileRank(first) <= 8) {
+            var t2 = first + 1;
+            if (counts[t2]) {
+                counts[first]--; counts[t2]--;
+                if (counts[first] === 0) delete counts[first];
+                if (counts[t2] === 0) delete counts[t2];
+                var r = countMentsu(counts, mentsu, taatsu + 1);
+                if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+                counts[first] = (counts[first] || 0) + 1;
+                counts[t2] = (counts[t2] || 0) + 1;
+            }
+        }
+        // Skip/kanchan
+        if (isNumber(first) && tileRank(first) <= 7) {
+            var t3 = first + 2;
+            if (counts[t3]) {
+                counts[first]--; counts[t3]--;
+                if (counts[first] === 0) delete counts[first];
+                if (counts[t3] === 0) delete counts[t3];
+                var r = countMentsu(counts, mentsu, taatsu + 1);
+                if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+                counts[first] = (counts[first] || 0) + 1;
+                counts[t3] = (counts[t3] || 0) + 1;
+            }
+        }
+        // Just remove the tile (isolated)
+        counts[first]--;
+        if (counts[first] === 0) delete counts[first];
+        var r = countMentsu(counts, mentsu, taatsu);
+        if (r.mentsu * 2 + r.taatsu > best.mentsu * 2 + best.taatsu) best = r;
+        counts[first] = (counts[first] || 0) + 1;
+
+        return best;
+    }
+
+    // Basic yaku check (simplified)
+    function checkYaku(hand, melds, winTile, isTsumo, seatWind, roundWind) {
+        var yaku = [];
+        var han = 0;
+        var counts = countTiles(hand);
+
+        // Tsumo
+        if (isTsumo) { yaku.push('Menzen Tsumo'); han += 1; }
+
+        // Tanyao (all simples, 2-8 only, no honors)
+        var allSimples = hand.every(function(t) { return isNumber(t) && tileRank(t) >= 2 && tileRank(t) <= 8; });
+        if (allSimples) { yaku.push('Tanyao'); han += 1; }
+
+        // Yakuhai (value tiles)
+        for (var d = 1; d <= 3; d++) {
+            if (counts[makeTile(5, d)] >= 3) { yaku.push('Yakuhai'); han += 1; }
+        }
+        if (counts[makeTile(4, seatWind)] >= 3) { yaku.push('Jikaze'); han += 1; }
+        if (counts[makeTile(4, roundWind)] >= 3) { yaku.push('Bakaze'); han += 1; }
+
+        // Toitoi (all triplets)
+        if (checkAllTriplets(hand)) { yaku.push('Toitoi'); han += 2; }
+
+        // Honitsu (half flush)
+        var suits = {};
+        var hasHonor = false;
+        hand.forEach(function(t) {
+            if (isHonor(t)) hasHonor = true;
+            else suits[tileSuit(t)] = true;
+        });
+        if (Object.keys(suits).length === 1 && hasHonor) { yaku.push('Honitsu'); han += 3; }
+
+        // Chinitsu (full flush)
+        if (Object.keys(suits).length === 1 && !hasHonor) { yaku.push('Chinitsu'); han += 6; }
+
+        // Seven pairs
+        if (checkSevenPairs(hand)) { yaku.push('Chiitoitsu'); han = Math.max(han, 2); }
+
+        // If no yaku found, it's not a valid win in riichi
+        if (yaku.length === 0) return null;
+
+        return { yaku: yaku, han: han };
+    }
+
+    function checkAllTriplets(hand) {
+        var counts = countTiles(hand);
+        var tiles = Object.keys(counts).map(Number);
+        // Try each pair
+        for (var i = 0; i < tiles.length; i++) {
+            if (counts[tiles[i]] >= 2) {
+                var c2 = {};
+                for (var k in counts) c2[k] = counts[k];
+                c2[tiles[i]] -= 2;
+                if (c2[tiles[i]] === 0) delete c2[tiles[i]];
+                var allTrips = true;
+                for (var k in c2) {
+                    if (c2[k] !== 3) { allTrips = false; break; }
+                }
+                if (allTrips) return true;
+            }
+        }
+        return false;
+    }
+
+    // Score calculation (simplified)
+    function calculateScore(han, isDealer, isTsumo) {
+        if (han >= 13) return isDealer ? 48000 : 32000; // Yakuman
+        if (han >= 11) return isDealer ? 36000 : 24000;
+        if (han >= 8) return isDealer ? 24000 : 16000;
+        if (han >= 6) return isDealer ? 18000 : 12000;
+        if (han >= 5) return isDealer ? 12000 : 8000; // Mangan
+        if (han >= 4) return isDealer ? 12000 : 8000;
+        if (han >= 3) return isDealer ? 6000 : 4000;
+        if (han >= 2) return isDealer ? 4000 : 2000;
+        return isDealer ? 2000 : 1000;
+    }
+
+    // AI discard logic
+    function aiDiscard(hand, level) {
+        if (level === 0) {
+            // Beginner: discard isolated tiles
+            var sorted = sortHand(hand);
+            // Prefer honors and terminals
+            for (var i = 0; i < sorted.length; i++) {
+                if (isHonor(sorted[i])) {
+                    var c = 0;
+                    hand.forEach(function(t) { if (t === sorted[i]) c++; });
+                    if (c === 1) return sorted[i];
+                }
+            }
+            return sorted[randInt(sorted.length)];
+        }
+
+        // Level 1+: minimize shanten
+        var bestDiscard = hand[0];
+        var bestShanten = 99;
+        var bestUkeire = -1;
+
+        for (var i = 0; i < hand.length; i++) {
+            var testHand = hand.slice();
+            testHand.splice(i, 1);
+            var sh = calculateShanten(testHand);
+            if (sh < bestShanten) {
+                bestShanten = sh;
+                bestDiscard = hand[i];
+                bestUkeire = 0;
+            } else if (sh === bestShanten && level >= 2) {
+                // Calculate ukeire (acceptance count)
+                var uke = 0;
+                var allTiles = [];
+                for (var s = 1; s <= 3; s++)
+                    for (var r = 1; r <= 9; r++) allTiles.push(makeTile(s, r));
+                for (var w = 1; w <= 4; w++) allTiles.push(makeTile(4, w));
+                for (var d = 1; d <= 3; d++) allTiles.push(makeTile(5, d));
+
+                allTiles.forEach(function(t) {
+                    var h2 = testHand.concat([t]);
+                    if (calculateShanten(h2) < sh) uke++;
+                });
+                if (uke > bestUkeire) {
+                    bestUkeire = uke;
+                    bestDiscard = hand[i];
+                }
+            }
+        }
+        return bestDiscard;
+    }
+
+    // Check if a tile completes a pon in hand
+    function canPon(hand, tile) {
+        var c = 0;
+        hand.forEach(function(t) { if (t === tile) c++; });
+        return c >= 2;
+    }
+
+    return {
+        buildWall: buildWall,
+        sortHand: sortHand,
+        tileDisplay: tileDisplay,
+        isWinningHand: isWinningHand,
+        calculateShanten: calculateShanten,
+        checkYaku: checkYaku,
+        calculateScore: calculateScore,
+        aiDiscard: aiDiscard,
+        canPon: canPon,
+        countTiles: countTiles,
+        makeTile: makeTile,
+        tileSuit: tileSuit,
+        tileRank: tileRank,
+        isNumber: isNumber,
+        isHonor: isHonor
+    };
+})();
+
+/* =======================================================
+   CLASSIC MAHJONG GAME
+   ======================================================= */
+var RiichiGame = (function() {
+    var state = null;
+    var PLAYER_NAMES = ['Du', 'Ost-KI', 'S\u00fcd-KI', 'West-KI'];
+
+    function newGame(mode) {
+        // mode: 0=tutorial, 1=standard, 2=challenge
+        var aiLevel = mode === 0 ? 0 : (mode === 1 ? 1 : 2);
+        var wall = RiichiEngine.buildWall();
+        shuffleArray(wall);
+
+        var hands = [[], [], [], []];
+        // Deal 13 tiles each
+        for (var i = 0; i < 4; i++) {
+            for (var j = 0; j < 13; j++) {
+                hands[i].push(wall.pop());
+            }
+            hands[i] = RiichiEngine.sortHand(hands[i]);
+        }
+
+        // Dealer (player 0 = East) draws 14th
+        hands[0].push(wall.pop());
+
+        state = {
+            mode: mode,
+            aiLevel: aiLevel,
+            wall: wall,
+            hands: hands,
+            discards: [[], [], [], []],
+            melds: [[], [], [], []],
+            currentPlayer: 0,
+            phase: 'discard', // 'draw', 'discard', 'call', 'gameover'
+            seatWinds: [1, 2, 3, 4], // E S W N
+            roundWind: 1, // East
+            scores: [25000, 25000, 25000, 25000],
+            round: 1,
+            maxRounds: mode === 2 ? 8 : 4,
+            lastDiscard: null,
+            lastDiscardPlayer: -1,
+            selectedTile: -1,
+            callOptions: [],
+            showShanten: mode === 0,
+            message: 'Wähle einen Stein zum Abwerfen',
+            gameOver: false
+        };
+
+        renderRiichi();
+        return state;
+    }
+
+    function draw(player) {
+        if (!state || state.wall.length === 0) {
+            endRound(false);
+            return;
+        }
+        var tile = state.wall.pop();
+        state.hands[player].push(tile);
+
+        if (player === 0) {
+            // Check tsumo
+            if (RiichiEngine.isWinningHand(state.hands[0])) {
+                state.callOptions = [{ type: 'tsumo' }, { type: 'skip' }];
+                state.phase = 'call';
+                state.message = 'Tsumo! Du kannst gewinnen!';
+            } else {
+                state.phase = 'discard';
+                state.message = 'Wähle einen Stein zum Abwerfen';
+            }
+        } else {
+            // AI checks tsumo
+            if (RiichiEngine.isWinningHand(state.hands[player])) {
+                var yaku = RiichiEngine.checkYaku(state.hands[player], [], null, true, state.seatWinds[player], state.roundWind);
+                if (yaku) {
+                    state.message = PLAYER_NAMES[player] + ' gewinnt mit Tsumo! (' + yaku.yaku.join(', ') + ')';
+                    var score = RiichiEngine.calculateScore(yaku.han, player === 0, true);
+                    state.scores[player] += score;
+                    for (var i = 0; i < 4; i++) {
+                        if (i !== player) state.scores[i] -= Math.floor(score / 3);
+                    }
+                    state.phase = 'gameover';
+                    state.gameOver = true;
+                    renderRiichi();
+                    setTimeout(function() {
+                        showModal(PLAYER_NAMES[player] + ' gewinnt!', yaku.han + ' Han - ' + score + ' Punkte',
+                            [{ label: 'Weiter', primary: true, action: function() { endRound(true); } }]);
+                    }, 500);
+                    return;
+                }
+            }
+            // AI discards
+            var discard = RiichiEngine.aiDiscard(state.hands[player], state.aiLevel);
+            var idx = state.hands[player].indexOf(discard);
+            state.hands[player].splice(idx, 1);
+            state.discards[player].push(discard);
+            state.lastDiscard = discard;
+            state.lastDiscardPlayer = player;
+
+            // Check if player can call
+            var calls = [];
+            if (RiichiEngine.canPon(state.hands[0], discard)) {
+                calls.push({ type: 'pon' });
+            }
+            // Check ron
+            var testHand = state.hands[0].concat([discard]);
+            if (RiichiEngine.isWinningHand(testHand)) {
+                calls.push({ type: 'ron' });
+            }
+            if (calls.length > 0) {
+                calls.push({ type: 'skip' });
+                state.callOptions = calls;
+                state.phase = 'call';
+                state.message = PLAYER_NAMES[player] + ' wirft ' + tileStr(discard) + ' ab. Rufen?';
+            } else {
+                advanceTurn();
+            }
+        }
+        renderRiichi();
+    }
+
+    function tileStr(t) {
+        var d = RiichiEngine.tileDisplay(t);
+        return d.text + d.suitChar;
+    }
+
+    function advanceTurn() {
+        state.currentPlayer = (state.currentPlayer + 1) % 4;
+        state.callOptions = [];
+        state.lastDiscard = null;
+        state.lastDiscardPlayer = -1;
+        state.selectedTile = -1;
+
+        if (state.wall.length === 0) {
+            endRound(false);
+            return;
+        }
+
+        if (state.currentPlayer === 0) {
+            draw(0);
+        } else {
+            // AI turn
+            draw(state.currentPlayer);
+        }
+    }
+
+    function playerDiscard(tileIndex) {
+        if (!state || state.phase !== 'discard' || state.currentPlayer !== 0) return;
+        if (tileIndex < 0 || tileIndex >= state.hands[0].length) return;
+
+        var tile = state.hands[0][tileIndex];
+        state.hands[0].splice(tileIndex, 1);
+        state.hands[0] = RiichiEngine.sortHand(state.hands[0]);
+        state.discards[0].push(tile);
+        state.lastDiscard = tile;
+        state.lastDiscardPlayer = 0;
+        state.selectedTile = -1;
+
+        // Check AI calls
+        var aiCalled = false;
+        for (var p = 1; p < 4; p++) {
+            // Check ron
+            var testHand = state.hands[p].concat([tile]);
+            if (RiichiEngine.isWinningHand(testHand)) {
+                var yaku = RiichiEngine.checkYaku(testHand, [], tile, false, state.seatWinds[p], state.roundWind);
+                if (yaku) {
+                    state.hands[p].push(tile);
+                    state.message = PLAYER_NAMES[p] + ' ruft Ron! (' + yaku.yaku.join(', ') + ')';
+                    var score = RiichiEngine.calculateScore(yaku.han, p === 0, false);
+                    state.scores[p] += score;
+                    state.scores[0] -= score;
+                    state.phase = 'gameover';
+                    state.gameOver = true;
+                    renderRiichi();
+                    setTimeout(function() {
+                        showModal(PLAYER_NAMES[p] + ' gewinnt!', yaku.han + ' Han - ' + score + ' Punkte',
+                            [{ label: 'Weiter', primary: true, action: function() { endRound(true); } }]);
+                    }, 500);
+                    return;
+                }
+            }
+            // Check pon (AI auto-pons if it reduces shanten significantly)
+            if (state.aiLevel >= 1 && RiichiEngine.canPon(state.hands[p], tile)) {
+                var beforeSh = RiichiEngine.calculateShanten(state.hands[p]);
+                // Simulate pon
+                var h2 = state.hands[p].slice();
+                var removed = 0;
+                for (var k = h2.length - 1; k >= 0 && removed < 2; k--) {
+                    if (h2[k] === tile) { h2.splice(k, 1); removed++; }
+                }
+                // Would need to discard
+                if (beforeSh > 0) {
+                    // Skip complex logic, just sometimes pon
+                    if (randInt(3) === 0) {
+                        // AI pons
+                        removed = 0;
+                        for (var k = state.hands[p].length - 1; k >= 0 && removed < 2; k--) {
+                            if (state.hands[p][k] === tile) { state.hands[p].splice(k, 1); removed++; }
+                        }
+                        state.melds[p].push([tile, tile, tile]);
+                        // AI discards
+                        var discard = RiichiEngine.aiDiscard(state.hands[p], state.aiLevel);
+                        var dIdx = state.hands[p].indexOf(discard);
+                        state.hands[p].splice(dIdx, 1);
+                        state.discards[p].push(discard);
+                        state.message = PLAYER_NAMES[p] + ' ruft Pon!';
+                        state.currentPlayer = p;
+                        aiCalled = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (!aiCalled) {
+            advanceTurn();
+        }
+        renderRiichi();
+    }
+
+    function handleCall(type) {
+        if (!state || state.phase !== 'call') return;
+
+        if (type === 'skip') {
+            state.callOptions = [];
+            if (state.currentPlayer === 0 && state.hands[0].length === 14) {
+                state.phase = 'discard';
+                state.message = 'Wähle einen Stein zum Abwerfen';
+            } else {
+                advanceTurn();
+            }
+            renderRiichi();
+            return;
+        }
+
+        if (type === 'tsumo') {
+            var yaku = RiichiEngine.checkYaku(state.hands[0], [], null, true, state.seatWinds[0], state.roundWind);
+            if (yaku) {
+                var score = RiichiEngine.calculateScore(yaku.han, true, true);
+                state.scores[0] += score;
+                for (var i = 1; i < 4; i++) state.scores[i] -= Math.floor(score / 3);
+                state.phase = 'gameover';
+                state.gameOver = true;
+                celebrate();
+                Storage.updateStats('riichi', true, 0);
+                renderRiichi();
+                setTimeout(function() {
+                    showModal('Du gewinnst!', yaku.yaku.join(', ') + '\n' + yaku.han + ' Han - ' + score + ' Punkte',
+                        [{ label: 'Weiter', primary: true, action: function() { endRound(true); } }]);
+                }, 500);
+            } else {
+                state.message = 'Kein gültiges Yaku!';
+                state.callOptions = [];
+                state.phase = 'discard';
+            }
+            renderRiichi();
+            return;
+        }
+
+        if (type === 'ron') {
+            var tile = state.lastDiscard;
+            var testHand = state.hands[0].concat([tile]);
+            var yaku = RiichiEngine.checkYaku(testHand, [], tile, false, state.seatWinds[0], state.roundWind);
+            if (yaku) {
+                state.hands[0].push(tile);
+                var score = RiichiEngine.calculateScore(yaku.han, true, false);
+                state.scores[0] += score;
+                state.scores[state.lastDiscardPlayer] -= score;
+                state.phase = 'gameover';
+                state.gameOver = true;
+                celebrate();
+                Storage.updateStats('riichi', true, 0);
+                renderRiichi();
+                setTimeout(function() {
+                    showModal('Ron!', yaku.yaku.join(', ') + '\n' + yaku.han + ' Han - ' + score + ' Punkte',
+                        [{ label: 'Weiter', primary: true, action: function() { endRound(true); } }]);
+                }, 500);
+            } else {
+                state.message = 'Kein gültiges Yaku!';
+                state.callOptions = [{ type: 'skip' }];
+            }
+            renderRiichi();
+            return;
+        }
+
+        if (type === 'pon') {
+            var tile = state.lastDiscard;
+            // Remove 2 matching tiles from hand
+            var removed = 0;
+            for (var k = state.hands[0].length - 1; k >= 0 && removed < 2; k--) {
+                if (state.hands[0][k] === tile) { state.hands[0].splice(k, 1); removed++; }
+            }
+            state.melds[0].push([tile, tile, tile]);
+            state.callOptions = [];
+            state.phase = 'discard';
+            state.currentPlayer = 0;
+            state.message = 'Pon! Wähle einen Stein zum Abwerfen';
+            renderRiichi();
+        }
+    }
+
+    function endRound(hadWinner) {
+        if (!hadWinner) {
+            state.message = 'Unentschieden - keine Steine mehr';
+            Storage.updateStats('riichi', false, 0);
+        }
+        state.round++;
+        if (state.round > state.maxRounds) {
+            state.gameOver = true;
+            var winner = 0;
+            for (var i = 1; i < 4; i++) {
+                if (state.scores[i] > state.scores[winner]) winner = i;
+            }
+            showModal('Spiel beendet!',
+                'Endstand:\n' + PLAYER_NAMES.map(function(n, i) { return n + ': ' + state.scores[i]; }).join(', '),
+                [{ label: 'Neues Spiel', primary: true, action: function() { showScreen('riichi-mode'); } },
+                 { label: 'Startseite', action: function() { showScreen('home'); } }]);
+        } else {
+            // Next round
+            newRound();
+        }
+    }
+
+    function newRound() {
+        var wall = RiichiEngine.buildWall();
+        shuffleArray(wall);
+        var hands = [[], [], [], []];
+        for (var i = 0; i < 4; i++) {
+            for (var j = 0; j < 13; j++) hands[i].push(wall.pop());
+            hands[i] = RiichiEngine.sortHand(hands[i]);
+        }
+        hands[0].push(wall.pop());
+
+        state.wall = wall;
+        state.hands = hands;
+        state.discards = [[], [], [], []];
+        state.melds = [[], [], [], []];
+        state.currentPlayer = 0;
+        state.phase = 'discard';
+        state.lastDiscard = null;
+        state.lastDiscardPlayer = -1;
+        state.selectedTile = -1;
+        state.callOptions = [];
+        state.gameOver = false;
+        state.message = 'Runde ' + state.round + ' - Wähle einen Stein zum Abwerfen';
+        renderRiichi();
+    }
+
+    function selectTile(idx) {
+        if (!state || state.phase !== 'discard' || state.currentPlayer !== 0) return;
+        if (state.selectedTile === idx) {
+            // Double tap to discard
+            playerDiscard(idx);
+        } else {
+            state.selectedTile = idx;
+            renderRiichi();
+        }
+    }
+
+    function renderRiichi() {
+        if (!state) return;
+        var container = document.getElementById('riichi-game-area');
+        if (!container) return;
+
+        var shanten = state.showShanten ? RiichiEngine.calculateShanten(state.hands[0].slice(0, 13)) : -99;
+
+        // Top opponent
+        var topHtml = '<div class="riichi-opponent"><div style="color:rgba(255,255,255,0.7);font-size:12px;margin-bottom:4px">' + PLAYER_NAMES[2] + ' (' + state.scores[2] + ')</div><div class="riichi-opp-tiles">';
+        for (var i = 0; i < state.hands[2].length; i++) {
+            topHtml += '<div class="riichi-tile face-down">&nbsp;</div>';
+        }
+        topHtml += '</div></div>';
+
+        // Side opponents
+        var leftHtml = '<div class="riichi-side-opp"><div style="color:rgba(255,255,255,0.7);font-size:11px;margin-bottom:2px">' + PLAYER_NAMES[1] + ' (' + state.scores[1] + ')</div>';
+        for (var i = 0; i < Math.min(state.hands[1].length, 7); i++) {
+            leftHtml += '<div class="riichi-tile face-down-side">&nbsp;</div>';
+        }
+        if (state.hands[1].length > 7) leftHtml += '<div style="color:rgba(255,255,255,0.5);font-size:10px">+' + (state.hands[1].length - 7) + '</div>';
+        leftHtml += '</div>';
+
+        var rightHtml = '<div class="riichi-side-opp right"><div style="color:rgba(255,255,255,0.7);font-size:11px;margin-bottom:2px">' + PLAYER_NAMES[3] + ' (' + state.scores[3] + ')</div>';
+        for (var i = 0; i < Math.min(state.hands[3].length, 7); i++) {
+            rightHtml += '<div class="riichi-tile face-down-side">&nbsp;</div>';
+        }
+        if (state.hands[3].length > 7) rightHtml += '<div style="color:rgba(255,255,255,0.5);font-size:10px">+' + (state.hands[3].length - 7) + '</div>';
+        rightHtml += '</div>';
+
+        // Discard area - show most recent discards from all players
+        var discardHtml = '<div class="riichi-discards">';
+        var allDiscards = [];
+        for (var p = 0; p < 4; p++) {
+            state.discards[p].forEach(function(t) { allDiscards.push(t); });
+        }
+        var showDiscards = allDiscards.slice(-24); // show last 24
+        showDiscards.forEach(function(t) {
+            var d = RiichiEngine.tileDisplay(t);
+            discardHtml += '<div class="riichi-tile" style="width:26px;height:36px;font-size:11px;cursor:default"><span class="' + d.cssClass + '">' + d.text + d.suitChar + '</span></div>';
+        });
+        discardHtml += '</div>';
+
+        // Player hand
+        var handHtml = '<div class="riichi-hand" id="riichi-hand">';
+        var hand = state.hands[0];
+        for (var i = 0; i < hand.length; i++) {
+            var d = RiichiEngine.tileDisplay(hand[i]);
+            var isDrawn = i === hand.length - 1 && hand.length === 14;
+            var isSelected = i === state.selectedTile;
+            handHtml += '<div class="riichi-tile' + (isDrawn ? ' drawn' : '') + (isSelected ? ' selected-discard' : '') + '" data-idx="' + i + '">' +
+                '<span class="' + d.cssClass + '">' + d.text + '<span style="font-size:8px">' + d.suitChar + '</span></span></div>';
+        }
+        handHtml += '</div>';
+
+        // Melds display
+        var meldsHtml = '';
+        if (state.melds[0].length > 0) {
+            meldsHtml = '<div style="display:flex;gap:8px;justify-content:center;margin-bottom:4px">';
+            state.melds[0].forEach(function(meld) {
+                meld.forEach(function(t) {
+                    var d = RiichiEngine.tileDisplay(t);
+                    meldsHtml += '<div class="riichi-tile" style="width:26px;height:36px;font-size:11px;cursor:default"><span class="' + d.cssClass + '">' + d.text + '</span></div>';
+                });
+                meldsHtml += '<span style="width:6px"></span>';
+            });
+            meldsHtml += '</div>';
+        }
+
+        // Call buttons
+        var callHtml = '';
+        if (state.callOptions.length > 0) {
+            callHtml = '<div class="riichi-call-buttons">';
+            state.callOptions.forEach(function(opt) {
+                var cls = opt.type + '-btn';
+                var label = opt.type.charAt(0).toUpperCase() + opt.type.slice(1);
+                if (opt.type === 'skip') label = 'Passen';
+                callHtml += '<button class="riichi-call-btn ' + cls + '" onclick="RiichiGame.handleCall(\'' + opt.type + '\')">' + label + '</button>';
+            });
+            callHtml += '</div>';
+        } else if (state.phase === 'discard' && state.currentPlayer === 0 && state.selectedTile >= 0) {
+            callHtml = '<div class="riichi-call-buttons">' +
+                '<button class="riichi-call-btn discard-btn" onclick="RiichiGame.playerDiscard(' + state.selectedTile + ')">Abwerfen</button>' +
+                '</div>';
+        }
+
+        container.innerHTML =
+            '<div class="riichi-info-bar">' +
+                '<span>Runde ' + state.round + '/' + state.maxRounds + '</span>' +
+                '<span>' + state.message + '</span>' +
+                '<span>Mauer: ' + state.wall.length + '</span>' +
+            '</div>' +
+            topHtml +
+            '<div class="riichi-side-opps">' + leftHtml + rightHtml + '</div>' +
+            '<div class="riichi-discard-area">' + discardHtml + '</div>' +
+            (shanten >= 0 ? '<div style="text-align:center;color:rgba(255,255,255,0.8);font-size:13px;padding:2px">Shanten: ' + shanten + '</div>' : '') +
+            '<div class="riichi-player-area">' +
+                '<div style="color:rgba(255,255,255,0.7);font-size:12px;text-align:center;margin-bottom:4px">' + PLAYER_NAMES[0] + ' (' + state.scores[0] + ')</div>' +
+                meldsHtml +
+                handHtml +
+                callHtml +
+            '</div>';
+
+        // Attach hand click handlers
+        var handEl = document.getElementById('riichi-hand');
+        if (handEl) {
+            handEl.querySelectorAll('.riichi-tile').forEach(function(el) {
+                el.addEventListener('click', function() {
+                    selectTile(parseInt(el.dataset.idx));
+                });
+            });
+        }
+    }
+
+    return {
+        newGame: newGame,
+        selectTile: selectTile,
+        playerDiscard: playerDiscard,
+        handleCall: handleCall,
+        renderRiichi: renderRiichi,
+        state: function() { return state; }
+    };
+})();
+
+/* Riichi mode select */
+registerScreen('riichi-mode', function() {
+    return '<div class="header">' +
+        '<button class="header-back" onclick="goBack()">&#8592;</button>' +
+        '<div class="header-title">Klassisches Mahjong</div></div>' +
+        '<div class="mode-list">' +
+        '<div class="mode-card" onclick="showScreen(\'riichi\',{mode:0})">' +
+            '<div class="mode-card-title">&#128218; Übungsmodus</div>' +
+            '<div class="mode-card-desc">Einfache KI, Shanten-Anzeige. Ideal zum Lernen!</div></div>' +
+        '<div class="mode-card" onclick="showScreen(\'riichi\',{mode:1})">' +
+            '<div class="mode-card-title">&#127936; Standard</div>' +
+            '<div class="mode-card-desc">Mittlere KI, Ost-Runde (4 Runden)</div></div>' +
+        '<div class="mode-card" onclick="showScreen(\'riichi\',{mode:2})">' +
+            '<div class="mode-card-title">&#9876; Herausforderung</div>' +
+            '<div class="mode-card-desc">Starke KI, Ost-Sued-Runde (8 Runden)</div></div>' +
+        '</div>';
+});
+
+/* Riichi game screen */
+registerScreen('riichi', function(params) {
+    var modeNames = ['Übungsmodus', 'Standard', 'Herausforderung'];
+    var mode = params.mode || 0;
+    return '<div class="header" style="background:rgba(0,0,0,0.2);border-color:rgba(255,255,255,0.1)">' +
+        '<button class="header-back" onclick="goBack()" style="color:#f5f0e0">&#8592;</button>' +
+        '<div class="header-title" style="color:#f5f0e0">' + modeNames[mode] + '</div></div>' +
+        '<div class="riichi-container"><div class="riichi-table" id="riichi-game-area"></div></div>';
+}, function(params) {
+    RiichiGame.newGame(params.mode || 0);
+});
+
+
+/* =======================================================
+   INIT
+   ======================================================= */
+showScreen('home');
+
+// Service worker for PWA (minimal inline)
+if ('serviceWorker' in navigator) {
+    var swBlob = new Blob([
+        "self.addEventListener('fetch', function(e) { e.respondWith(fetch(e.request).catch(function() { return new Response('Offline'); })); });"
+    ], { type: 'application/javascript' });
+    try {
+        // Can't register blob URLs as service workers in most browsers, so we skip gracefully
+        // navigator.serviceWorker.register(URL.createObjectURL(swBlob));
+    } catch(e) {}
+}
+</script>
+</body>
+</html>
